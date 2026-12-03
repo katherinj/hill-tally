@@ -6,6 +6,8 @@ import "server-only";
  */
 import { cache } from "react";
 import { billLabel, currentCongress, NON_STATES, parseBillQuery } from "@/lib/civic";
+import { crsHash } from "@/lib/ai/explain";
+import { readExplanation } from "@/lib/ai/store";
 import * as cg from "./congress-gov";
 import { lookupAddress, lookupZip } from "./geocode";
 import { getCommittees, getLegislators, getMemberCommittees, getSocial, LEGISLATORS_SOURCE, lisToBioguideMap } from "./legislators";
@@ -37,6 +39,7 @@ export const SOURCES = {
   census: { name: "U.S. Census Bureau Geocoder", url: "https://geocoding.geo.census.gov/", kind: "official" },
   legislators: LEGISLATORS_SOURCE,
   sample: { name: "Hilltally sample data (fictional)", kind: "sample" },
+  ai: { name: "Plain-language explanation by Claude (Anthropic), from the official text", kind: "ai" },
 } satisfies Record<string, Source>;
 
 const wrap = <T>(data: T, sources: Source[]): Sourced<T> => ({ data, sources, fetchedAt: new Date().toISOString() });
@@ -60,8 +63,16 @@ export const getRecentBills = cache(async (opts: { type?: BillType; limit?: numb
 export const getBill = cache(async (congress: number, type: BillType, number: string): Promise<Sourced<BillDetail | null>> => {
   if (isSample) return sampleWrap(sample.SAMPLE_BILLS.find((b) => b.congress === congress && b.type === type && b.number === number) ?? null);
   const bill = await cg.getBill(congress, type, number);
-  // Recorded votes on a bill page get their totals/result from the vote feeds when cheaply available.
-  return wrap(bill, [SOURCES.congressGov]);
+  if (!bill) return wrap(null, [SOURCES.congressGov]);
+  const stored = await readExplanation(bill.id).catch(() => null);
+  if (stored) {
+    // A CRS summary published after a text-based explanation, or an edited summary, makes it stale.
+    const currentHash = bill.crsSummary ? crsHash(bill) : undefined;
+    const stale = currentHash !== undefined && stored.sourceHash !== currentHash;
+    const meta = { kind: "ai" as const, model: stored.model, generatedAt: stored.createdAt, groundedOn: stored.groundedOn, stale };
+    bill.explanation = { en: { ...stored.en, ...meta }, es: { ...stored.es, ...meta } };
+  }
+  return wrap(bill, stored ? [SOURCES.congressGov, SOURCES.ai] : [SOURCES.congressGov]);
 });
 
 /**

@@ -94,6 +94,11 @@ export interface BillDetail extends BillSummary {
 export interface PlainExplanation {
   summary: string;
   whyItMatters?: string;
+  keyPoints?: string[];
+  /** Which official document the AI text was grounded on. */
+  groundedOn?: "crs_summary" | "bill_text";
+  /** True when the official source changed after this explanation was written. */
+  stale?: boolean;
   /** "ai" for generated text, "sample" for sample data. */
   kind: "ai" | "sample";
   model?: string;

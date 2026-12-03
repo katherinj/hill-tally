@@ -119,5 +119,5 @@ service-role writable.
 | **1 Foundation** | Next.js + TS + Tailwind + shadcn, Supabase clients/auth/proxy, schema, design tokens, responsive shell (sidebar, top bar, mobile tab bar), EN/ES infrastructure | ✅ this commit |
 | **2 Core civic data** | Congress.gov client, address/ZIP lookup, representative profiles, legislation list + filters, bill detail with timeline | ✅ first pass this commit (ZIP crosswalk needs one import run) |
 | **3 Accountability** | House + Senate vote lists & detail, vote classification, member voting record + chart | ✅ first pass this commit; scheduled ingest into Postgres next |
-| **4 Intelligence & personalization** | Claude-grounded plain-language + Spanish bill explanations, personalized dashboard, follows, change detection → notifications (email digest) | Next |
+| **4 Intelligence & personalization** | Claude-grounded plain-language + Spanish bill explanations (on-demand, stored per source version, `src/lib/ai/`) · personalized dashboard, follows, change detection → notifications (email digest) | Explanations ✅ (untested against the live API) · rest next |
 | **5 Education** | Learn library (6 explainers ship now, EN/ES), interactive "how a bill becomes law", guided paths for first-time voters | Library ✅, interactives next |

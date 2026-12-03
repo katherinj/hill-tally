@@ -150,7 +150,9 @@ export async function getBill(congress: number, type: BillType, number: string):
     .filter((v): v is VoteSummary => v !== null)
     .filter((v, i, arr) => arr.findIndex((x) => x.id === v.id) === i);
 
-  const pdf = ((text?.textVersions ?? []) as Json[])[0]?.formats?.find((f: Json) => f.type === "Formatted Text" || f.type === "PDF");
+  const versions = ((text?.textVersions ?? []) as Json[]).sort((a, b) => String(b.date ?? "").localeCompare(String(a.date ?? "")));
+  const formats = (versions[0]?.formats ?? []) as Json[];
+  const pdf = formats.find((f) => f.type === "Formatted Text") ?? formats.find((f) => f.type === "PDF");
 
   return {
     ...base,

@@ -7,7 +7,9 @@ import { fmt, formatDate } from "@/i18n/config";
 import { billLabel, billPath, districtLabel, isBillType, needsBothChambers } from "@/lib/civic";
 import { attempt, getBill, isSample } from "@/lib/data";
 import type { PlainExplanation } from "@/lib/data/types";
+import { isAiConfigured } from "@/lib/ai/explain";
 import { BillStageTrack, FollowButton, VoteRow } from "@/components/civic/cards";
+import { ExplainButton } from "@/components/civic/explain-button";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { DataBadge, EmptyState, Panel, PartyDot, SourceNote, StagePill } from "@/components/civic/primitives";
 
@@ -35,6 +37,7 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
   if (!bill) notFound();
 
   const label = billLabel(bill.type, bill.number);
+  const aiEnabled = isAiConfigured();
   const primary: PlainExplanation | undefined = bill.explanation?.[locale];
   const secondary: PlainExplanation | undefined = locale === "en" ? undefined : bill.explanation?.en;
   const [showAll, rest] = [bill.actions.slice(0, 6), bill.actions.slice(6)];
@@ -95,6 +98,16 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
             {primary ? (
               <div className="space-y-4 text-[15px] leading-relaxed" lang={locale}>
                 <p>{primary.summary}</p>
+                {primary.keyPoints && primary.keyPoints.length > 0 && (
+                  <div>
+                    <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.bills.keyPoints}</div>
+                    <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-primary/60">
+                      {primary.keyPoints.map((k, i) => (
+                        <li key={i}>{k}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 {primary.whyItMatters && (
                   <div className="rounded-xl bg-accent/60 px-4 py-3">
                     <div className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">{t.bills.whyItMatters}</div>
@@ -109,7 +122,24 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
                     </p>
                   </details>
                 )}
+                {primary.kind === "ai" && (
+                  <p className="border-t pt-3 text-xs text-muted-foreground">
+                    {fmt(t.bills.aiNote, {
+                      model: primary.model ?? "Claude",
+                      source: primary.groundedOn === "bill_text" ? t.bills.aiSourceText : t.bills.aiSourceCrs,
+                      date: formatDate(primary.generatedAt, locale),
+                    })}
+                  </p>
+                )}
+                {primary.stale && (
+                  <div className="space-y-2 rounded-xl border border-src-sample/30 bg-src-sample/10 px-4 py-3 text-sm">
+                    <p>{t.bills.aiStale}</p>
+                    {aiEnabled && <ExplainButton congress={bill.congress} type={bill.type} number={bill.number} label={t.bills.regenerate} />}
+                  </div>
+                )}
               </div>
+            ) : aiEnabled && !isSample ? (
+              <ExplainButton congress={bill.congress} type={bill.type} number={bill.number} />
             ) : (
               <p className="text-sm text-muted-foreground">{t.bills.noPlainSummary}</p>
             )}
