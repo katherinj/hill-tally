@@ -1,0 +1,279 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { ExternalLink, FileText } from "lucide-react";
+import { getI18n } from "@/i18n/server";
+import { fmt, formatDate } from "@/i18n/config";
+import { billLabel, billPath, districtLabel, isBillType, needsBothChambers } from "@/lib/civic";
+import { attempt, getBill, isSample } from "@/lib/data";
+import type { PlainExplanation } from "@/lib/data/types";
+import { BillStageTrack, FollowButton, VoteRow } from "@/components/civic/cards";
+import { ErrorPanel } from "@/components/civic/error-panel";
+import { DataBadge, EmptyState, Panel, PartyDot, SourceNote, StagePill } from "@/components/civic/primitives";
+
+async function load(params: PageProps<"/legislation/[congress]/[type]/[number]">["params"]) {
+  const { congress, type, number } = await params;
+  const c = Number(congress);
+  const ty = type.toLowerCase();
+  if (!Number.isInteger(c) || c < 93 || !isBillType(ty) || !/^\d{1,5}$/.test(number)) return null;
+  return { congress: c, type: ty, number, res: await attempt(getBill(c, ty, number)) };
+}
+
+export async function generateMetadata({ params }: PageProps<"/legislation/[congress]/[type]/[number]">): Promise<Metadata> {
+  const l = await load(params);
+  if (!l) return {};
+  const title = l.res.ok && l.res.value.data ? l.res.value.data.title : "";
+  return { title: `${billLabel(l.type, l.number)}${title ? ` — ${title}` : ""}` };
+}
+
+export default async function BillPage({ params }: PageProps<"/legislation/[congress]/[type]/[number]">) {
+  const l = await load(params);
+  if (!l) notFound();
+  const { t, locale } = await getI18n();
+  if (!l.res.ok) return <ErrorPanel />;
+  const bill = l.res.value.data;
+  if (!bill) notFound();
+
+  const label = billLabel(bill.type, bill.number);
+  const primary: PlainExplanation | undefined = bill.explanation?.[locale];
+  const secondary: PlainExplanation | undefined = locale === "en" ? undefined : bill.explanation?.en;
+  const [showAll, rest] = [bill.actions.slice(0, 6), bill.actions.slice(6)];
+
+  return (
+    <article className="space-y-6">
+      <header>
+        <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <Link href="/legislation" className="hover:text-foreground">
+            {t.nav.legislation}
+          </Link>
+          <span>/</span>
+          <span>{t.billTypes[bill.type]}</span>
+          <span>·</span>
+          <span>{locale === "es" ? `${bill.congress}.º Congreso` : `${bill.congress}th Congress`}</span>
+        </div>
+        <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
+          <div className="max-w-3xl">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <span className="font-mono text-lg font-semibold text-primary">{label}</span>
+              <StagePill stage={bill.stage} />
+              {isSample && <DataBadge kind="sample" />}
+            </div>
+            <h1 className="mt-2 text-2xl leading-snug font-semibold md:text-3xl">{bill.title}</h1>
+            {bill.laws.length > 0 && (
+              <p className="mt-2 text-sm font-medium text-primary">{fmt(t.bills.becameLaw, { law: bill.laws.map((x) => `${x.type} ${x.number}`).join(", ") })}</p>
+            )}
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <FollowButton item={{ type: "bill", id: bill.id, label, sublabel: bill.title, href: billPath(bill.congress, bill.type, bill.number) }} />
+            {!isSample && (
+              <a href={bill.congressGovUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted">
+                <ExternalLink className="size-4" aria-hidden /> Congress.gov
+              </a>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <Panel>
+        <h2 className="mb-5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t.bills.timeline}</h2>
+        <BillStageTrack type={bill.type} stage={bill.stage} />
+        {!needsBothChambers(bill.type) && <p className="mt-5 text-sm text-muted-foreground">{t.bills.resolutionNote}</p>}
+        {bill.latestAction && (
+          <p className="mt-5 border-t pt-4 text-sm">
+            <span className="font-medium">{t.bills.latestAction}:</span> <span className="tabular-nums text-muted-foreground">{formatDate(bill.latestAction.date, locale)}</span> — {bill.latestAction.text}
+          </p>
+        )}
+      </Panel>
+
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <Panel className="border-primary/15">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">{t.bills.plainSummary}</h2>
+              {primary && <DataBadge kind={primary.kind} />}
+            </div>
+            {primary ? (
+              <div className="space-y-4 text-[15px] leading-relaxed" lang={locale}>
+                <p>{primary.summary}</p>
+                {primary.whyItMatters && (
+                  <div className="rounded-xl bg-accent/60 px-4 py-3">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">{t.bills.whyItMatters}</div>
+                    <p className="mt-1">{primary.whyItMatters}</p>
+                  </div>
+                )}
+                {secondary && (
+                  <details className="text-sm text-muted-foreground">
+                    <summary className="cursor-pointer font-medium">English</summary>
+                    <p className="mt-2" lang="en">
+                      {secondary.summary}
+                    </p>
+                  </details>
+                )}
+              </div>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t.bills.noPlainSummary}</p>
+            )}
+          </Panel>
+
+          <Panel>
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <h2 className="text-lg font-semibold">{t.bills.officialSummary}</h2>
+              <DataBadge kind={isSample ? "sample" : "official"} />
+            </div>
+            {bill.crsSummary ? (
+              <>
+                <div className="space-y-3 text-[15px] leading-relaxed" lang="en">
+                  {bill.crsSummary.text.split("\n").filter(Boolean).slice(0, 12).map((p, i) => (
+                    <p key={i}>{p}</p>
+                  ))}
+                </div>
+                <p className="mt-4 text-xs text-muted-foreground">
+                  {fmt(t.bills.officialSummaryBy, { desc: bill.crsSummary.actionDesc, date: formatDate(bill.crsSummary.date, locale) })}
+                </p>
+              </>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t.bills.noOfficialSummary}</p>
+            )}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {bill.textUrl && (
+                <a href={bill.textUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted">
+                  <FileText className="size-4" aria-hidden /> {t.bills.readText}
+                </a>
+              )}
+            </div>
+          </Panel>
+
+          <Panel>
+            <h2 className="mb-3 text-lg font-semibold">{t.bills.votes}</h2>
+            {bill.votes.length ? (
+              <div className="divide-y">
+                {bill.votes.map((v) => (
+                  <VoteRow key={v.id} vote={v} sample={isSample} />
+                ))}
+              </div>
+            ) : (
+              <EmptyState>{t.bills.noVotes}</EmptyState>
+            )}
+          </Panel>
+
+          <Panel>
+            <h2 className="mb-4 text-lg font-semibold">{t.bills.actions}</h2>
+            <ol className="relative space-y-4 border-l pl-5">
+              {showAll.map((a, i) => (
+                <ActionItem key={i} date={formatDate(a.date, locale)} text={a.text} first={i === 0} />
+              ))}
+            </ol>
+            {rest.length > 0 && (
+              <details className="mt-4">
+                <summary className="cursor-pointer text-sm font-medium text-primary">{fmt(t.bills.showAllActions, { count: bill.actions.length })}</summary>
+                <ol className="relative mt-4 space-y-4 border-l pl-5">
+                  {rest.map((a, i) => (
+                    <ActionItem key={i} date={formatDate(a.date, locale)} text={a.text} />
+                  ))}
+                </ol>
+              </details>
+            )}
+          </Panel>
+        </div>
+
+        <aside className="space-y-6">
+          <Panel>
+            <dl className="space-y-4 text-sm">
+              <div>
+                <dt className="text-xs text-muted-foreground">{t.bills.introduced}</dt>
+                <dd className="font-medium">{formatDate(bill.introducedDate, locale, "long") || t.data.notAvailable}</dd>
+              </div>
+              {bill.policyArea && (
+                <div>
+                  <dt className="text-xs text-muted-foreground">{t.bills.policyArea}</dt>
+                  <dd className="font-medium">{bill.policyArea}</dd>
+                </div>
+              )}
+              <div>
+                <dt className="mb-1.5 text-xs text-muted-foreground">{t.bills.sponsor}</dt>
+                {bill.sponsors.map((s) => (
+                  <dd key={s.bioguideId}>
+                    <Link href={`/representatives/${s.bioguideId}`} className="inline-flex items-center gap-2 font-medium hover:underline underline-offset-4">
+                      <PartyDot party={s.party} /> {s.name}
+                      <span className="font-normal text-muted-foreground">
+                        {s.party}-{districtLabel(s.state, s.district)}
+                      </span>
+                    </Link>
+                  </dd>
+                ))}
+              </div>
+            </dl>
+          </Panel>
+
+          <Panel>
+            <h2 className="mb-3 flex items-baseline justify-between text-base font-semibold">
+              {t.bills.cosponsors} <span className="font-mono text-sm text-muted-foreground">{bill.cosponsorCount}</span>
+            </h2>
+            {bill.cosponsors.length ? (
+              <ul className="space-y-1.5 text-sm">
+                {bill.cosponsors.slice(0, 12).map((c) => (
+                  <li key={c.bioguideId}>
+                    <Link href={`/representatives/${c.bioguideId}`} className="inline-flex items-center gap-2 hover:underline underline-offset-4">
+                      <PartyDot party={c.party} /> {c.name}
+                      <span className="text-muted-foreground">
+                        {c.party}-{districtLabel(c.state, c.district)}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+                {bill.cosponsors.length > 12 && <li className="text-muted-foreground">{fmt(t.common.more, { n: bill.cosponsors.length - 12 })}</li>}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t.bills.noCosponsors}</p>
+            )}
+          </Panel>
+
+          <Panel>
+            <h2 className="mb-3 text-base font-semibold">{t.bills.committees}</h2>
+            {bill.committees.length ? (
+              <ul className="space-y-1.5 text-sm">
+                {bill.committees.map((c) => (
+                  <li key={c.name}>{c.name}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-sm text-muted-foreground">{t.bills.noCommittees}</p>
+            )}
+          </Panel>
+
+          {bill.relatedBills.length > 0 && (
+            <Panel>
+              <h2 className="mb-3 text-base font-semibold">{t.bills.related}</h2>
+              <ul className="space-y-3 text-sm">
+                {bill.relatedBills.slice(0, 8).map((r) => {
+                  const [c, ty, n] = r.id.split("-");
+                  return (
+                    <li key={r.id}>
+                      <Link href={`/legislation/${c}/${ty}/${n}`} className="group block">
+                        <span className="font-mono text-[13px] font-semibold text-primary">{r.label}</span>
+                        <span className="ml-2 text-xs text-muted-foreground">{r.relationship}</span>
+                        <span className="mt-0.5 line-clamp-2 block group-hover:underline underline-offset-4">{r.title}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </Panel>
+          )}
+        </aside>
+      </div>
+
+      <SourceNote sources={l.res.value.sources} fetchedAt={l.res.value.fetchedAt} />
+    </article>
+  );
+}
+
+function ActionItem({ date, text, first }: { date: string; text: string; first?: boolean }) {
+  return (
+    <li className="relative">
+      <span className={`absolute -left-[25px] top-1.5 size-2.5 rounded-full border-2 border-card ${first ? "bg-primary" : "bg-border"}`} aria-hidden />
+      <div className="text-xs tabular-nums text-muted-foreground">{date}</div>
+      <p className="mt-0.5 text-sm leading-snug">{text}</p>
+    </li>
+  );
+}

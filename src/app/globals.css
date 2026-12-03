@@ -1,0 +1,179 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-geist-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-party-d: var(--party-d);
+  --color-party-r: var(--party-r);
+  --color-party-i: var(--party-i);
+  --color-vote-yes: var(--vote-yes);
+  --color-vote-no: var(--vote-no);
+  --color-vote-present: var(--vote-present);
+  --color-vote-nv: var(--vote-nv);
+  --color-src-official: var(--src-official);
+  --color-src-community: var(--src-community);
+  --color-src-ai: var(--src-ai);
+  --color-src-sample: var(--src-sample);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  /* Hilltally palette — warm neutral canvas, charcoal ink, one deep navy accent. */
+  --background: oklch(0.985 0.002 85);
+  --foreground: oklch(0.2 0.012 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.012 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.012 260);
+  --primary: oklch(0.3 0.07 262);
+  --primary-foreground: oklch(0.985 0.002 85);
+  --secondary: oklch(0.955 0.004 85);
+  --secondary-foreground: oklch(0.25 0.015 260);
+  --muted: oklch(0.955 0.004 85);
+  --muted-foreground: oklch(0.5 0.012 260);
+  --accent: oklch(0.945 0.012 262);
+  --accent-foreground: oklch(0.3 0.07 262);
+  --destructive: oklch(0.55 0.19 27);
+  --border: oklch(0.912 0.005 85);
+  --input: oklch(0.9 0.005 85);
+  --ring: oklch(0.55 0.08 262);
+  --radius: 0.75rem;
+
+  /* Semantic data colors. Party hues are muted and used only as small markers. */
+  --party-d: oklch(0.55 0.13 255);
+  --party-r: oklch(0.57 0.15 25);
+  --party-i: oklch(0.6 0.03 280);
+  /* Vote outcomes deliberately avoid party colors so "No" never reads as a party. */
+  --vote-yes: oklch(0.58 0.09 180);
+  --vote-no: oklch(0.72 0.12 70);
+  --vote-present: oklch(0.7 0.04 280);
+  --vote-nv: oklch(0.86 0.005 85);
+  /* Source kinds */
+  --src-official: oklch(0.3 0.07 262);
+  --src-community: oklch(0.5 0.08 200);
+  --src-ai: oklch(0.52 0.14 300);
+  --src-sample: oklch(0.6 0.13 70);
+
+  --chart-1: oklch(0.3 0.07 262);
+  --chart-2: oklch(0.58 0.09 180);
+  --chart-3: oklch(0.72 0.12 70);
+  --chart-4: oklch(0.6 0.03 280);
+  --chart-5: oklch(0.82 0.03 262);
+  --sidebar: oklch(0.975 0.003 85);
+  --sidebar-foreground: oklch(0.25 0.015 260);
+  --sidebar-primary: oklch(0.3 0.07 262);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.94 0.006 85);
+  --sidebar-accent-foreground: oklch(0.2 0.012 260);
+  --sidebar-border: oklch(0.912 0.005 85);
+  --sidebar-ring: oklch(0.55 0.08 262);
+}
+
+.dark {
+  --background: oklch(0.17 0.01 260);
+  --foreground: oklch(0.95 0.004 85);
+  --card: oklch(0.21 0.012 260);
+  --card-foreground: oklch(0.95 0.004 85);
+  --popover: oklch(0.21 0.012 260);
+  --popover-foreground: oklch(0.95 0.004 85);
+  --primary: oklch(0.82 0.06 262);
+  --primary-foreground: oklch(0.2 0.03 262);
+  --secondary: oklch(0.26 0.012 260);
+  --secondary-foreground: oklch(0.95 0.004 85);
+  --muted: oklch(0.26 0.012 260);
+  --muted-foreground: oklch(0.7 0.01 260);
+  --accent: oklch(0.28 0.03 262);
+  --accent-foreground: oklch(0.9 0.04 262);
+  --destructive: oklch(0.7 0.17 25);
+  --border: oklch(1 0 0 / 9%);
+  --input: oklch(1 0 0 / 14%);
+  --ring: oklch(0.6 0.08 262);
+  --party-d: oklch(0.68 0.12 255);
+  --party-r: oklch(0.68 0.14 25);
+  --party-i: oklch(0.7 0.03 280);
+  --vote-yes: oklch(0.7 0.1 180);
+  --vote-no: oklch(0.78 0.12 70);
+  --vote-present: oklch(0.72 0.04 280);
+  --vote-nv: oklch(0.35 0.01 260);
+  --src-official: oklch(0.82 0.06 262);
+  --src-community: oklch(0.72 0.08 200);
+  --src-ai: oklch(0.75 0.12 300);
+  --src-sample: oklch(0.78 0.12 70);
+  --sidebar: oklch(0.19 0.01 260);
+  --sidebar-foreground: oklch(0.92 0.004 85);
+  --sidebar-primary: oklch(0.82 0.06 262);
+  --sidebar-primary-foreground: oklch(0.2 0.03 262);
+  --sidebar-accent: oklch(0.25 0.012 260);
+  --sidebar-accent-foreground: oklch(0.95 0.004 85);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.6 0.08 262);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+@layer base {
+  h1, h2, h3 {
+    @apply tracking-tight text-balance;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--primary) 18%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
