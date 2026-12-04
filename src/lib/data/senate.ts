@@ -8,7 +8,7 @@ import { billId, classifyVote, isBillType, normalizeParty, normalizePosition, pa
 import { tally, UpstreamError } from "./congress-gov";
 import type { MemberVote, VoteDetail, VoteSummary } from "./types";
 
-const HEADERS = { "User-Agent": "Hilltally/0.1 (civic information app)" };
+const HEADERS = { "User-Agent": "HillTally/0.1 (civic information app)" };
 
 async function getXml(url: string, revalidate: number) {
   const res = await fetch(url, { headers: HEADERS, next: { revalidate, tags: ["senate"] } });

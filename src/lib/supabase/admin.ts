@@ -3,7 +3,7 @@ import { createClient } from "@supabase/supabase-js";
 
 /**
  * Server-only Supabase client (service role), used to store AI bill explanations.
- * Hilltally has no user accounts; nothing here is exposed to the browser.
+ * HillTally has no user accounts; nothing here is exposed to the browser.
  */
 export function createAdminClient() {
   // The project URL isn't secret; accept the NEXT_PUBLIC_ name many Supabase guides use.

@@ -1,6 +1,6 @@
 import "server-only";
 /**
- * Hilltally's single data facade. Pages import from here, never from a provider directly.
+ * HillTally's single data facade. Pages import from here, never from a provider directly.
  * Live mode (CONGRESS_GOV_API_KEY set) reads official sources; otherwise everything comes
  * from the fictional sample set and is labelled as such. The two never mix on one page.
  */
@@ -38,7 +38,7 @@ export const SOURCES = {
   houseClerk: { name: "Office of the Clerk, U.S. House", url: "https://clerk.house.gov/Votes", kind: "official" },
   census: { name: "U.S. Census Bureau Geocoder", url: "https://geocoding.geo.census.gov/", kind: "official" },
   legislators: LEGISLATORS_SOURCE,
-  sample: { name: "Hilltally sample data (fictional)", kind: "sample" },
+  sample: { name: "HillTally sample data (fictional)", kind: "sample" },
   ai: { name: "Plain-language explanation by Claude (Anthropic), from the official text", kind: "ai" },
 } satisfies Record<string, Source>;
 
@@ -249,7 +249,7 @@ export async function searchCommittees(q: string, limit = 8) {
   );
 }
 
-/** Policy areas among recently updated bills, counted by Hilltally (a derived statistic, not an official ranking). */
+/** Policy areas among recently updated bills, counted by HillTally (a derived statistic, not an official ranking). */
 export const getTopicTally = cache(async (bills: BillSummary[]): Promise<Sourced<{ topic: string; count: number }[]>> => {
   const areas = isSample
     ? bills.map((b) => b.policyArea)

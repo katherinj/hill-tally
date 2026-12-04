@@ -1,4 +1,4 @@
-# Hilltally — Product & Technical Plan
+# HillTally — Product & Technical Plan
 
 _Last revised: 2026-12-02 · Current Congress: 119th, 2nd session_
 
@@ -10,7 +10,7 @@ of truth for decisions; update it when a decision changes.
 
 ## 1. Requirements review
 
-Hilltally is a nonpartisan, bilingual (EN/ES) civic information product. Three
+HillTally is a nonpartisan, bilingual (EN/ES) civic information product. Three
 principles override every feature decision:
 
 1. **Official data first, and say where it came from.** Every datum carries a
@@ -103,7 +103,7 @@ only the server (service role) writes. There are no per-user tables.
   reads as "Republican").
 - **Status colors** for the bill pipeline are a single navy ramp (progress),
   not traffic lights — "failed" is not "bad".
-- **Components:** shadcn/ui (Base UI) primitives + Hilltally pieces:
+- **Components:** shadcn/ui (Base UI) primitives + HillTally pieces:
   `SourceNote`, `DataBadge` (Official / Community / AI / Sample),
   `BillStatusTrack`, `VoteBar`, `VoteKindBadge`, `PartyDot`, `EmptyState`.
 - **Motion:** 150–200 ms ease-out on hover/press; respects `prefers-reduced-motion`.

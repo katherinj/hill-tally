@@ -15,7 +15,7 @@ export interface Source {
 export interface Sourced<T> {
   data: T;
   sources: Source[];
-  /** ISO timestamp of when Hilltally fetched this from upstream. */
+  /** ISO timestamp of when HillTally fetched this from upstream. */
   fetchedAt: string;
 }
 

@@ -33,7 +33,7 @@ const Section = z.object({
 const ExplanationSchema = z.object({ en: Section, es: Section });
 export type ExplanationBody = z.infer<typeof Section>;
 
-const SYSTEM = `You write plain-language explanations of U.S. congressional bills for Hilltally, a nonpartisan civic information app used by first-time voters, young adults, and Spanish-speaking Americans.
+const SYSTEM = `You write plain-language explanations of U.S. congressional bills for HillTally, a nonpartisan civic information app used by first-time voters, young adults, and Spanish-speaking Americans.
 
 You will receive a bill's metadata and one official source document: either the summary written by the nonpartisan Congressional Research Service (CRS) or the bill's legislative text.
 

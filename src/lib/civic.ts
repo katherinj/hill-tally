@@ -1,5 +1,5 @@
 /**
- * Pure helpers that turn raw congressional data into Hilltally's domain model.
+ * Pure helpers that turn raw congressional data into HillTally's domain model.
  * Kept framework-free so they are easy to unit test.
  */
 import type { BillAction, BillStage, BillType, Chamber, Party, Position, VoteKind } from "./data/types";

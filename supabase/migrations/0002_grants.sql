@@ -1,5 +1,5 @@
 -- Newer Supabase projects don't grant API roles access to tables created in SQL.
--- Hilltally reads and writes only from the server, with the service-role key.
+-- HillTally reads and writes only from the server, with the service-role key.
 grant usage on schema public to service_role;
 grant select, insert, update, delete on
   public.bill_explanations,

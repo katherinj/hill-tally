@@ -1,4 +1,4 @@
-# Hilltally
+# HillTally
 
 A nonpartisan, bilingual (EN/ES) guide to Congress: find your representatives, follow legislation, and see how they vote — with every fact traced to its source.
 
@@ -41,7 +41,7 @@ npm install
 npm run dev -- --port 3010
 ```
 
-With no environment variables, Hilltally runs on **clearly labelled, fictional sample data** so you can explore every screen.
+With no environment variables, HillTally runs on **clearly labelled, fictional sample data** so you can explore every screen.
 
 ### Real congressional data
 

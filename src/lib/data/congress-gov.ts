@@ -2,7 +2,7 @@ import "server-only";
 /**
  * Congress.gov API v3 client (official, Library of Congress).
  * Docs: https://github.com/LibraryOfCongress/api.congress.gov
- * Every function returns data already mapped to Hilltally's domain types.
+ * Every function returns data already mapped to HillTally's domain types.
  */
 import {
   billId,

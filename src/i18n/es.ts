@@ -3,7 +3,7 @@ import type { Dictionary } from "./en";
 const es: Dictionary = {
   meta: {
     tagline: "Entiende lo que hace el Congreso y por qué te importa.",
-    description: "Hilltally es una guía bilingüe e imparcial del Congreso: encuentra a tus representantes, sigue la legislación y ve cómo votan.",
+    description: "HillTally es una guía bilingüe e imparcial del Congreso: encuentra a tus representantes, sigue la legislación y ve cómo votan.",
   },
   nav: {
     overview: "Resumen",
@@ -49,7 +49,7 @@ const es: Dictionary = {
     recentVotes: "Votaciones recientes",
     recentVotesBody: "Votaciones nominales en la Cámara y el Senado.",
     trending: "Temas en la actividad reciente",
-    trendingBody: "Áreas temáticas de los proyectos de ley actualizados más recientemente, según el conteo de Hilltally.",
+    trendingBody: "Áreas temáticas de los proyectos de ley actualizados más recientemente, según el conteo de HillTally.",
     yourSaved: "Lo que sigues",
     yourSavedEmpty: "Aquí aparecerán los proyectos de ley y representantes que sigas.",
     statBills: "Proyectos actualizados",
@@ -169,7 +169,7 @@ const es: Dictionary = {
     forYou: "Qué significaría para ti",
     impacts: "Temas que toca",
     noImpacts: "No trata directamente impuestos, salud, inmigración ni otros temas de la vida diaria.",
-    outdated: "Esta explicación se redactó antes de que Hilltally añadiera el resumen de una línea y «qué significaría para ti».",
+    outdated: "Esta explicación se redactó antes de que HillTally añadiera el resumen de una línea y «qué significaría para ti».",
     addSections: "Añadir las nuevas secciones",
     resolutionNote: "Es una resolución simple. Solo necesita la aprobación de una cámara y no pasa al presidente ni se convierte en ley.",
   },
@@ -330,7 +330,7 @@ const es: Dictionary = {
     why: "Por qué importa",
     example: "Un ejemplo real",
     readTime: "{min} min de lectura",
-    reviewed: "Escrito por el equipo de Hilltally a partir de fuentes públicas. Última revisión: {date}.",
+    reviewed: "Escrito por el equipo de HillTally a partir de fuentes públicas. Última revisión: {date}.",
     more: "Sigue aprendiendo",
   },
   saved: {

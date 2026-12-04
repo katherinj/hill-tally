@@ -1,6 +1,6 @@
 "use client";
 /**
- * Small, presentational building blocks shared across Hilltally pages.
+ * Small, presentational building blocks shared across HillTally pages.
  * Client components so they can read the active dictionary; they render fine on the server too.
  */
 import Link from "next/link";

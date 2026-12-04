@@ -60,7 +60,7 @@
 }
 
 :root {
-  /* Hilltally palette — warm neutral canvas, charcoal ink, one deep navy accent. */
+  /* HillTally palette — warm neutral canvas, charcoal ink, one deep navy accent. */
   --background: oklch(0.985 0.002 85);
   --foreground: oklch(0.2 0.012 260);
   --card: oklch(1 0 0);

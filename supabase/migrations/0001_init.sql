@@ -1,4 +1,4 @@
--- Hilltally initial schema. Apply with `supabase db push` or paste into the SQL editor.
+-- HillTally initial schema. Apply with `supabase db push` or paste into the SQL editor.
 -- No user accounts: these tables hold shared, public civic data written only by the server.
 
 create extension if not exists "pgcrypto";

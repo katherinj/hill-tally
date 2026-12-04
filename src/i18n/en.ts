@@ -1,7 +1,7 @@
 const en = {
   meta: {
     tagline: "Know what Congress is doing — and why it matters.",
-    description: "Hilltally is a nonpartisan, bilingual guide to Congress: find your representatives, follow legislation, and see how they vote.",
+    description: "HillTally is a nonpartisan, bilingual guide to Congress: find your representatives, follow legislation, and see how they vote.",
   },
   nav: {
     overview: "Overview",
@@ -47,7 +47,7 @@ const en = {
     recentVotes: "Recent votes",
     recentVotesBody: "Roll calls in the House and Senate.",
     trending: "Topics in recent activity",
-    trendingBody: "Policy areas among the bills updated most recently, counted by Hilltally.",
+    trendingBody: "Policy areas among the bills updated most recently, counted by HillTally.",
     yourSaved: "Following",
     yourSavedEmpty: "Bills and representatives you follow will appear here.",
     statBills: "Bills updated recently",
@@ -167,7 +167,7 @@ const en = {
     forYou: "What it would mean for you",
     impacts: "Areas it touches",
     noImpacts: "Doesn't directly address taxes, health care, immigration or other everyday areas.",
-    outdated: "This explanation was written before Hilltally added the one-line summary and “what it means for you.”",
+    outdated: "This explanation was written before HillTally added the one-line summary and “what it means for you.”",
     addSections: "Add the new sections",
     resolutionNote: "This is a simple resolution. It only needs to be agreed to by one chamber and doesn't go to the President or become law.",
   },
@@ -328,7 +328,7 @@ const en = {
     why: "Why it matters",
     example: "A real example",
     readTime: "{min} min read",
-    reviewed: "Written by the Hilltally team from public sources. Last reviewed {date}.",
+    reviewed: "Written by the HillTally team from public sources. Last reviewed {date}.",
     more: "Keep learning",
   },
   saved: {
