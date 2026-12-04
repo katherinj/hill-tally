@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark, BookmarkCheck, Check, ChevronRight } from "lucide-react";
+import { Bookmark, BookmarkCheck, Bot, Check, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/client";
 import { fmt, formatDate } from "@/i18n/config";
@@ -72,7 +72,7 @@ export function BillStageTrack({ type, stage, className }: { type: BillType; sta
 // ── Bill card ────────────────────────────────────────────────────────────
 
 export function BillRow({ bill, sample }: { bill: BillSummary; sample?: boolean }) {
-  const { locale } = useI18n();
+  const { t, locale } = useI18n();
   return (
     <Link
       href={billPath(bill.congress, bill.type, bill.number)}
@@ -85,6 +85,12 @@ export function BillRow({ bill, sample }: { bill: BillSummary; sample?: boolean 
           {sample && <DataBadge kind="sample" />}
         </div>
         <p className="mt-1.5 line-clamp-2 text-[15px] leading-snug font-medium text-foreground">{bill.title}</p>
+        {bill.oneLiner && (
+          <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-foreground/80" lang={locale}>
+            <Bot className="mt-0.5 size-3.5 shrink-0 text-src-ai" aria-label={t.data.ai} />
+            <span title={t.data.aiHint}>{bill.oneLiner[locale]}</span>
+          </p>
+        )}
         {bill.latestAction && (
           <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
             <span className="tabular-nums">{formatDate(bill.latestAction.date, locale)}</span> · {bill.latestAction.text}
@@ -105,7 +111,8 @@ export function voteHref(v: Pick<VoteSummary, "chamber" | "congress" | "session"
 export function VoteRow({ vote, sample, right }: { vote: VoteSummary; sample?: boolean; right?: React.ReactNode }) {
   const { t, locale } = useI18n();
   return (
-    <Link href={voteHref(vote)} className="group -mx-3 flex flex-col gap-3 rounded-xl px-3 py-3.5 transition-colors hover:bg-muted/60 sm:flex-row sm:items-center">
+    // The whole row is clickable through the stretched link on the question; the vote-type ⓘ sits above it.
+    <div className="group relative -mx-3 flex flex-col gap-3 rounded-xl px-3 py-3.5 transition-colors hover:bg-muted/60 sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{vote.chamber === "house" ? t.votes.house : t.votes.senate}</span>
@@ -117,8 +124,10 @@ export function VoteRow({ vote, sample, right }: { vote: VoteSummary; sample?: b
           {sample && <DataBadge kind="sample" />}
         </div>
         <p className="mt-1.5 line-clamp-1 text-[15px] font-medium">
-          {vote.question}
-          {vote.bill && <span className="font-mono text-[13px] text-primary"> · {vote.bill.label}</span>}
+          <Link href={voteHref(vote)} className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring/50">
+            {vote.question}
+            {vote.bill && <span className="font-mono text-[13px] text-primary"> · {vote.bill.label}</span>}
+          </Link>
         </p>
         {vote.title && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{vote.title}</p>}
       </div>
@@ -130,7 +139,7 @@ export function VoteRow({ vote, sample, right }: { vote: VoteSummary; sample?: b
           </div>
         )}
       </div>
-    </Link>
+    </div>
   );
 }
 

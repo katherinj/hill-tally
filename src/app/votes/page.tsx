@@ -4,6 +4,7 @@ import { attempt, getRecentVotes, isSample } from "@/lib/data";
 import type { Chamber, VoteKind } from "@/lib/data/types";
 import { VoteRow } from "@/components/civic/cards";
 import { VoteKindChart } from "@/components/civic/charts";
+import { VoteKindInfoButton } from "@/components/civic/vote-kind";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { FilterPills } from "@/components/civic/filter-pills";
 import { EmptyState, PageHeader, Panel, SectionHeader, SourceNote } from "@/components/civic/primitives";
@@ -76,7 +77,10 @@ export default async function VotesPage({ searchParams }: PageProps<"/votes">) {
             <dl className="space-y-3 text-sm">
               {KINDS.map((k) => (
                 <div key={k}>
-                  <dt className="font-medium">{t.voteKinds[k]}</dt>
+                  <dt className="flex items-center gap-1 font-medium">
+                    {t.voteKinds[k]}
+                    <VoteKindInfoButton kind={k} className="text-muted-foreground" />
+                  </dt>
                   <dd className="text-muted-foreground">{t.voteKindHelp[k]}</dd>
                 </div>
               ))}

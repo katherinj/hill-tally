@@ -1,10 +1,9 @@
 import "server-only";
 /**
- * Where generated explanations live. Production: the `bill_explanations` table (public read, written
- * with the service-role key). Without Supabase: an in-memory map, fine for local development only.
+ * Where generated explanations live. Production: the `bill_explanations` table, read and written
+ * server-side with the service-role key. Without Supabase: an in-memory map, fine for local development only.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
 import type { ExplanationBody } from "./explain";
 
 export interface StoredExplanation {
@@ -20,7 +19,7 @@ export interface StoredExplanation {
 const memory = new Map<string, StoredExplanation>();
 
 export async function readExplanation(billId: string): Promise<StoredExplanation | null> {
-  const supabase = (await createClient()) ?? createAdminClient();
+  const supabase = createAdminClient();
   if (!supabase) return memory.get(billId) ?? null;
   const { data } = await supabase
     .from("bill_explanations")
@@ -59,4 +58,35 @@ export async function writeExplanation(billId: string, e: StoredExplanation) {
   }));
   const { error } = await admin.from("bill_explanations").upsert(rows, { onConflict: "bill_id,locale,source_hash" });
   if (error) throw new Error(`Saving explanation failed: ${error.message}`);
+}
+
+/**
+ * One-line summaries for a list of bills, newest explanation per bill and language.
+ * Missing bills are simply absent; any failure returns an empty map so lists still render.
+ */
+export async function readOneLiners(billIds: string[]): Promise<Map<string, { en: string; es: string }>> {
+  const out = new Map<string, { en: string; es: string }>();
+  if (!billIds.length) return out;
+  const supabase = createAdminClient();
+  if (!supabase) {
+    for (const id of billIds) {
+      const e = memory.get(id);
+      if (e?.en.oneLiner && e.es.oneLiner) out.set(id, { en: e.en.oneLiner, es: e.es.oneLiner });
+    }
+    return out;
+  }
+  const { data, error } = await supabase
+    .from("bill_explanations")
+    .select("bill_id, locale, one_liner:body->>oneLiner, created_at")
+    .in("bill_id", billIds)
+    .order("created_at", { ascending: false });
+  if (error || !data) return out;
+  const seen = new Map<string, { en?: string; es?: string }>();
+  for (const row of data as { bill_id: string; locale: "en" | "es"; one_liner: string | null }[]) {
+    const entry = seen.get(row.bill_id) ?? {};
+    if (entry[row.locale] === undefined) entry[row.locale] = row.one_liner ?? "";
+    seen.set(row.bill_id, entry);
+  }
+  for (const [id, e] of seen) if (e.en && e.es) out.set(id, { en: e.en, es: e.es });
+  return out;
 }

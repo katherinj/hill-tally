@@ -10,6 +10,7 @@ import type { PlainExplanation } from "@/lib/data/types";
 import { isAiConfigured } from "@/lib/ai/explain";
 import { BillStageTrack, FollowButton, VoteRow } from "@/components/civic/cards";
 import { ExplainButton } from "@/components/civic/explain-button";
+import { ImpactList } from "@/components/civic/impact-list";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { DataBadge, EmptyState, Panel, PartyDot, SourceNote, StagePill } from "@/components/civic/primitives";
 
@@ -97,7 +98,20 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
             </div>
             {primary ? (
               <div className="space-y-4 text-[15px] leading-relaxed" lang={locale}>
+                {primary.oneLiner && <p className="text-lg leading-snug font-semibold">{primary.oneLiner}</p>}
                 <p>{primary.summary}</p>
+                {primary.forYou && (
+                  <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
+                    <div className="text-xs font-semibold uppercase tracking-wide text-primary">{t.bills.forYou}</div>
+                    <p className="mt-1">{primary.forYou}</p>
+                  </div>
+                )}
+                {primary.impacts && (
+                  <div>
+                    <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.bills.impacts}</div>
+                    <ImpactList impacts={primary.impacts} t={t} />
+                  </div>
+                )}
                 {primary.keyPoints && primary.keyPoints.length > 0 && (
                   <div>
                     <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.bills.keyPoints}</div>
@@ -130,6 +144,12 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
                       date: formatDate(primary.generatedAt, locale),
                     })}
                   </p>
+                )}
+                {primary.outdated && !primary.stale && aiEnabled && (
+                  <div className="space-y-2 rounded-xl border border-dashed px-4 py-3 text-sm">
+                    <p className="text-muted-foreground">{t.bills.outdated}</p>
+                    <ExplainButton congress={bill.congress} type={bill.type} number={bill.number} label={t.bills.addSections} />
+                  </div>
                 )}
                 {primary.stale && (
                   <div className="space-y-2 rounded-xl border border-src-sample/30 bg-src-sample/10 px-4 py-3 text-sm">

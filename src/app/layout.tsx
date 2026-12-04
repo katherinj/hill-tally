@@ -5,7 +5,6 @@ import "./globals.css";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
 import { getCongressInfo, isSample } from "@/lib/data";
-import { getUser } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/shell/sidebar";
 import { TopBar } from "@/components/shell/top-bar";
 import { MobileNav } from "@/components/shell/mobile-nav";
@@ -24,7 +23,6 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { locale, t } = await getI18n();
-  const user = await getUser();
   const { congress, session } = getCongressInfo();
   return (
     <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
@@ -37,7 +35,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <div className="flex min-h-dvh">
               <Sidebar congress={congress} session={session} />
               <div className="flex min-w-0 flex-1 flex-col">
-                <TopBar userEmail={user?.email} />
+                <TopBar />
                 {isSample && (
                   <div role="note" className="border-b border-src-sample/30 bg-src-sample/10">
                     <p className="mx-auto flex max-w-6xl items-start gap-2 px-4 py-2.5 text-[13px] leading-snug md:px-8">

@@ -69,9 +69,15 @@ export default async function VotePage({ params }: P) {
 
       <div role="note" className="flex items-start gap-3 rounded-2xl border border-primary/15 bg-accent/50 px-5 py-4 text-sm leading-relaxed">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden />
-        <p>
-          <span className="font-semibold">{t.voteKinds[v.kind]}.</span> {t.voteKindHelp[v.kind]}
-        </p>
+        <div className="space-y-1.5">
+          <p>
+            <span className="font-semibold">{t.voteKinds[v.kind]}.</span> {t.voteKindHelp[v.kind]}
+          </p>
+          <p className="text-muted-foreground">
+            <span className="font-medium text-foreground">{t.voteKindInfo.yesMeans}:</span> {t.voteKindDetail[v.kind].yes}{" "}
+            <span className="font-medium text-foreground">{t.voteKindInfo.noMeans}:</span> {t.voteKindDetail[v.kind].no}
+          </p>
+        </div>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-3">

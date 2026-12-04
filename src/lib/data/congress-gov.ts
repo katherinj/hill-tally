@@ -215,7 +215,17 @@ export async function listHouseVotes(congress: number, session: number, limit = 
   const count = Number(head?.pagination?.count ?? 0);
   if (!count) return [];
   const json = await cg(`/house-vote/${congress}/${session}`, { limit, offset: Math.max(0, count - limit) }, 600);
-  return ((json?.houseRollCallVotes ?? []) as Json[]).map(mapHouseVote).sort((a, b) => b.roll - a.roll);
+  const items = (json?.houseRollCallVotes ?? []) as Json[];
+  // The list omits the question ("On Passage", "On Motion to Recommit"…), which is what tells us the
+  // vote type. Each vote's own record has it; recorded votes never change, so cache those for a week.
+  const withQuestions = await Promise.all(
+    items.map(async (v) => {
+      if (v.voteQuestion) return v;
+      const d = await cg(`/house-vote/${congress}/${session}/${v.rollCallNumber}`, {}, 604800).catch(() => null);
+      return d?.houseRollCallVote?.voteQuestion ? { ...v, voteQuestion: d.houseRollCallVote.voteQuestion } : v;
+    }),
+  );
+  return withQuestions.map(mapHouseVote).sort((a, b) => b.roll - a.roll);
 }
 
 export async function getHouseVote(congress: number, session: number, roll: number): Promise<VoteDetail | null> {

@@ -56,7 +56,7 @@ Browser ──▶ Next.js 16 (App Router, RSC, Vercel)
               ├── sample.ts         fictional, clearly-labelled sample data
               └── index.ts          picks live vs sample per env, wraps in Sourced<T>
           src/i18n/              typed EN/ES dictionaries + cookie locale
-          Supabase (Postgres + Auth)  profiles, follows, notifications, AI explanations, ingest cache
+          Supabase (Postgres, optional)  AI explanations, reference data, ingest cache — no user accounts
 ```
 
 - **Live vs sample mode.** `CONGRESS_GOV_API_KEY` set → live data. Unset → sample
@@ -65,13 +65,15 @@ Browser ──▶ Next.js 16 (App Router, RSC, Vercel)
 - **`Sourced<T>`** = `{ data, source: { name, url, kind }, fetchedAt }`. Components
   render `<SourceNote>` from it, so provenance can't be forgotten.
 - **Locale.** Cookie `hilltally-locale` (1 year), read in the root layout and passed
-  down; signed-in users also persist it to `profiles.locale`. Chosen over `/es/…`
+  down. Chosen over `/es/…`
   URL prefixes for MVP simplicity; switching to prefixed routes later is a
   contained change in `src/i18n`. Because every page reads that cookie, Next.js
   Cache Components (PPR) is turned off and upstream data is cached per `fetch`
   with `next.revalidate` (15 min for lists, 30 min–24 h for details). Moving the
   locale into the URL would let us re-enable it.
-- **Saved items** work signed-out (localStorage) and sync to Supabase on sign-in.
+- **No accounts (for launch).** Followed bills and members live in the browser's
+  localStorage. Accounts, cross-device sync and notifications were removed to ship
+  a public, login-free first version; they can come back later as their own phase.
 
 ### Database schema
 
@@ -79,17 +81,13 @@ See `supabase/migrations/0001_init.sql` for the exact DDL with RLS. Summary:
 
 | Table | Purpose |
 |---|---|
-| `profiles` | 1:1 with `auth.users`; `locale`, `zip`, `state`, `district`, notification prefs |
-| `follows` | user follows a `bill` / `member` / `topic` (`entity_type`, `entity_id`) — unique per user |
-| `notifications` | per-user feed rows (`kind`, `entity`, `payload jsonb`, `read_at`) |
 | `bill_explanations` | AI explanations: `bill_id`, `locale`, `body`, `model`, `prompt_version`, `source_hash`, `reviewed_at` |
 | `zip_districts` | ZCTA → (state, district, land-area share) crosswalk |
 | `ingest_runs` | audit of each upstream sync (source, started/finished, rows, error) |
 | `bill_snapshots` | latest known status per bill, to detect changes → notifications |
 
-RLS: users read/write only their own `profiles`, `follows`, `notifications`.
-`bill_explanations`, `zip_districts`, `bill_snapshots` are world-readable,
-service-role writable.
+RLS: `bill_explanations`, `zip_districts`, `bill_snapshots` are world-readable;
+only the server (service role) writes. There are no per-user tables.
 
 ## 4. Design system
 
@@ -116,8 +114,8 @@ service-role writable.
 
 | Phase | Scope | Status |
 |---|---|---|
-| **1 Foundation** | Next.js + TS + Tailwind + shadcn, Supabase clients/auth/proxy, schema, design tokens, responsive shell (sidebar, top bar, mobile tab bar), EN/ES infrastructure | ✅ this commit |
+| **1 Foundation** | Next.js + TS + Tailwind + shadcn, schema, design tokens, responsive shell (sidebar, top bar, mobile tab bar), EN/ES infrastructure | ✅ this commit |
 | **2 Core civic data** | Congress.gov client, address/ZIP lookup, representative profiles, legislation list + filters, bill detail with timeline | ✅ first pass this commit (ZIP crosswalk needs one import run) |
 | **3 Accountability** | House + Senate vote lists & detail, vote classification, member voting record + chart | ✅ first pass this commit; scheduled ingest into Postgres next |
-| **4 Intelligence & personalization** | Claude-grounded plain-language + Spanish bill explanations (on-demand, stored per source version, `src/lib/ai/`) · personalized dashboard, follows, change detection → notifications (email digest) | Explanations ✅ (untested against the live API) · rest next |
+| **4 Intelligence & personalization** | Claude-grounded plain-language + Spanish bill explanations (on-demand, stored per source version, `src/lib/ai/`) · personalized dashboard, follows, change detection → notifications (email digest) | Explanations ✅ (untested against the live API) · accounts, sync and notifications deferred (no login at launch) |
 | **5 Education** | Learn library (6 explainers ship now, EN/ES), interactive "how a bill becomes law", guided paths for first-time voters | Library ✅, interactives next |

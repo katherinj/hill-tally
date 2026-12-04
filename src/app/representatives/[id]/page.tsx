@@ -8,6 +8,7 @@ import { districtLabel, NON_STATES } from "@/lib/civic";
 import { attempt, getMember, getMemberVotes, isSample } from "@/lib/data";
 import { FollowButton, MemberAvatar, VoteRow } from "@/components/civic/cards";
 import { MemberPatternChart } from "@/components/civic/charts";
+import { VoteKindGuide } from "@/components/civic/vote-kind";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { DataBadge, EmptyState, Panel, PartyDot, PositionPill, SectionHeader, SourceNote } from "@/components/civic/primitives";
 
@@ -84,6 +85,7 @@ export default async function MemberPage({ params }: PageProps<"/representatives
                   <h3 className="mb-2 text-sm font-medium">{t.member.patterns}</h3>
                   <MemberPatternChart positions={votesRes.value.data} />
                 </div>
+                <VoteKindGuide className="mb-4" kinds={votesRes.value.data.map((p) => p.vote.kind)} />
                 <div className="divide-y">
                   {votesRes.value.data.map(({ vote, position }) => (
                     <VoteRow key={vote.id} vote={vote} sample={isSample} right={<PositionPill position={position} />} />

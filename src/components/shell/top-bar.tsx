@@ -3,16 +3,15 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Bell, BookOpen, Bookmark, LogIn, LogOut, Menu, Search, UserRound } from "lucide-react";
+import { BookOpen, Bookmark, Menu, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/client";
 import { setLocale } from "@/i18n/actions";
 import type { Locale } from "@/i18n/config";
-import { createClient } from "@/lib/supabase/client";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Logo } from "./logo";
 
-export function TopBar({ userEmail }: { userEmail?: string | null }) {
+export function TopBar() {
   const { t } = useI18n();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -43,8 +42,6 @@ export function TopBar({ userEmail }: { userEmail?: string | null }) {
             <Search className="size-4.5" />
           </Link>
           <LanguageToggle />
-          <Notifications />
-          <UserMenu email={userEmail} />
           <MobileMore />
         </div>
       </div>
@@ -80,56 +77,6 @@ export function LanguageToggle() {
   );
 }
 
-function Notifications() {
-  const { t } = useI18n();
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="grid size-9 place-items-center rounded-lg hover:bg-muted" aria-label={t.top.notifications}>
-        <Bell className="size-4.5" />
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-72 p-0">
-        <div className="border-b px-4 py-3 text-sm font-semibold">{t.top.notifications}</div>
-        <p className="px-4 py-6 text-sm text-muted-foreground">{t.top.noNotifications}</p>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
-function UserMenu({ email }: { email?: string | null }) {
-  const { t } = useI18n();
-  const router = useRouter();
-  if (!email) {
-    return (
-      <Link href="/login" className="hidden h-9 items-center gap-1.5 rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90 sm:inline-flex">
-        <LogIn className="size-4" aria-hidden />
-        {t.top.signIn}
-      </Link>
-    );
-  }
-  return (
-    <DropdownMenu>
-      <DropdownMenuTrigger className="grid size-9 place-items-center rounded-full bg-accent text-sm font-semibold text-accent-foreground" aria-label={t.top.account}>
-        {email[0]?.toUpperCase() ?? <UserRound className="size-4" />}
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
-        <DropdownMenuLabel className="truncate text-xs text-muted-foreground">{email}</DropdownMenuLabel>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push("/saved")}>
-          <Bookmark /> {t.nav.saved}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={async () => {
-            await createClient()?.auth.signOut();
-            router.refresh();
-          }}
-        >
-          <LogOut /> {t.top.signOut}
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
-  );
-}
-
 function MobileMore() {
   const { t } = useI18n();
   const router = useRouter();
@@ -144,9 +91,6 @@ function MobileMore() {
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => router.push("/saved")}>
           <Bookmark /> {t.nav.saved}
-        </DropdownMenuItem>
-        <DropdownMenuItem onClick={() => router.push("/login")}>
-          <LogIn /> {t.top.signIn}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

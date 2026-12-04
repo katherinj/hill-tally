@@ -6,8 +6,8 @@ import "server-only";
  */
 import { cache } from "react";
 import { billLabel, currentCongress, NON_STATES, parseBillQuery } from "@/lib/civic";
-import { crsHash } from "@/lib/ai/explain";
-import { readExplanation } from "@/lib/ai/store";
+import { PROMPT_VERSION, crsHash } from "@/lib/ai/explain";
+import { readExplanation, readOneLiners } from "@/lib/ai/store";
 import * as cg from "./congress-gov";
 import { lookupAddress, lookupZip } from "./geocode";
 import { getCommittees, getLegislators, getMemberCommittees, getSocial, LEGISLATORS_SOURCE, lisToBioguideMap } from "./legislators";
@@ -57,8 +57,16 @@ export const getRecentBills = cache(async (opts: { type?: BillType; limit?: numb
     return sampleWrap({ bills: bills as BillSummary[], total: bills.length });
   }
   const { congress } = currentCongress();
-  return wrap(await cg.listBills({ congress, ...opts }), [SOURCES.congressGov]);
+  const res = await cg.listBills({ congress, ...opts });
+  const bills = await withOneLiners(res.bills);
+  return wrap({ ...res, bills }, bills.some((b) => b.oneLiner) ? [SOURCES.congressGov, SOURCES.ai] : [SOURCES.congressGov]);
 });
+
+/** Adds stored AI one-liners to bill summaries. Never fails: a list without one-liners is fine. */
+async function withOneLiners<T extends BillSummary>(bills: T[]): Promise<T[]> {
+  const lines = await readOneLiners(bills.map((b) => b.id)).catch(() => new Map<string, { en: string; es: string }>());
+  return bills.map((b) => (lines.has(b.id) ? { ...b, oneLiner: lines.get(b.id) } : b));
+}
 
 export const getBill = cache(async (congress: number, type: BillType, number: string): Promise<Sourced<BillDetail | null>> => {
   if (isSample) return sampleWrap(sample.SAMPLE_BILLS.find((b) => b.congress === congress && b.type === type && b.number === number) ?? null);
@@ -69,7 +77,8 @@ export const getBill = cache(async (congress: number, type: BillType, number: st
     // A CRS summary published after a text-based explanation, or an edited summary, makes it stale.
     const currentHash = bill.crsSummary ? crsHash(bill) : undefined;
     const stale = currentHash !== undefined && stored.sourceHash !== currentHash;
-    const meta = { kind: "ai" as const, model: stored.model, generatedAt: stored.createdAt, groundedOn: stored.groundedOn, stale };
+    const outdated = stored.promptVersion !== PROMPT_VERSION;
+    const meta = { kind: "ai" as const, model: stored.model, generatedAt: stored.createdAt, groundedOn: stored.groundedOn, stale, outdated };
     bill.explanation = { en: { ...stored.en, ...meta }, es: { ...stored.es, ...meta } };
   }
   return wrap(bill, stored ? [SOURCES.congressGov, SOURCES.ai] : [SOURCES.congressGov]);
@@ -94,16 +103,17 @@ export async function searchBills(q: string, limit = 20): Promise<Sourced<BillSu
     );
   }
   const { congress } = currentCongress();
+  let found: BillSummary[];
   if (parsed) {
     const b = await cg.getBill(congress, parsed.type, parsed.number).catch(() => null);
-    return wrap(b ? [b] : [], [SOURCES.congressGov]);
+    found = b ? [b] : [];
+  } else {
+    const { bills } = await cg.listBills({ congress, limit: 250 });
+    const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+    found = bills.filter((b) => words.every((w) => b.title.toLowerCase().includes(w))).slice(0, limit);
   }
-  const { bills } = await cg.listBills({ congress, limit: 250 });
-  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  return wrap(
-    bills.filter((b) => words.every((w) => b.title.toLowerCase().includes(w))).slice(0, limit),
-    [SOURCES.congressGov],
-  );
+  const withLines = await withOneLiners(found);
+  return wrap(withLines, withLines.some((b) => b.oneLiner) ? [SOURCES.congressGov, SOURCES.ai] : [SOURCES.congressGov]);
 }
 
 // ── Votes ────────────────────────────────────────────────────────────────
@@ -209,7 +219,8 @@ export const getMemberVotes = cache(async (bioguideId: string, chamber: Chamber,
   const out: MemberVotePosition[] = [];
   details.forEach((d, i) => {
     const p = d?.data?.members.find((x) => x.bioguideId === bioguideId);
-    if (p) out.push({ vote: { ...votes[i], totals: d!.data!.totals, title: d!.data!.title ?? votes[i].title }, position: p.position });
+    // The full record carries the exact question, so prefer its wording and vote type.
+    if (p) out.push({ vote: { ...votes[i], question: d!.data!.question, kind: d!.data!.kind, totals: d!.data!.totals, title: d!.data!.title ?? votes[i].title }, position: p.position });
   });
   return wrap(out, chamber === "house" ? [SOURCES.congressGov, SOURCES.houseClerk] : [SOURCES.senate, SOURCES.legislators]);
 });

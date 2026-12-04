@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/client";
 import { fmt, formatDate, formatNumber } from "@/i18n/config";
 import { districtLabel } from "@/lib/civic";
-import type { BillStage, Party, Source, SourceKind, VoteKind, VoteTotals } from "@/lib/data/types";
+import type { BillStage, Party, Source, SourceKind, VoteTotals } from "@/lib/data/types";
 
 // ── Provenance ───────────────────────────────────────────────────────────
 
@@ -94,28 +94,7 @@ export function PartyLabel({ party, state, district, className }: { party: Party
 
 // ── Votes ────────────────────────────────────────────────────────────────
 
-const KIND_TONE: Record<VoteKind, string> = {
-  passage: "bg-primary text-primary-foreground",
-  amendment: "bg-accent text-accent-foreground",
-  procedural: "bg-secondary text-secondary-foreground ring-1 ring-inset ring-border",
-  cloture: "bg-secondary text-secondary-foreground ring-1 ring-inset ring-border",
-  nomination: "bg-accent text-accent-foreground",
-  veto_override: "bg-primary text-primary-foreground",
-  other: "bg-secondary text-muted-foreground",
-};
-
-export function VoteKindBadge({ kind, withHelp = false }: { kind: VoteKind; withHelp?: boolean }) {
-  const { t } = useI18n();
-  return (
-    <span
-      title={t.voteKindHelp[kind]}
-      className={cn("inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium uppercase tracking-wide whitespace-nowrap", KIND_TONE[kind])}
-    >
-      {t.voteKinds[kind]}
-      {withHelp && <Info className="size-3 opacity-70" aria-hidden />}
-    </span>
-  );
-}
+export { VoteKindBadge } from "./vote-kind";
 
 export function VoteBar({ totals, compact = false, className }: { totals?: VoteTotals; compact?: boolean; className?: string }) {
   const { t, locale } = useI18n();

@@ -2,6 +2,7 @@
  * Shared domain types. Every value that reaches the UI is wrapped in `Sourced<T>`
  * so provenance (who published it, when we fetched it) is never lost.
  */
+import type { ImpactArea } from "@/lib/impact-areas";
 
 export type SourceKind = "official" | "community" | "ai" | "sample";
 
@@ -57,6 +58,8 @@ export interface BillSummary {
   stage: BillStage;
   updateDate?: string;
   policyArea?: string;
+  /** One-sentence AI summary, when an explanation has been generated for this bill. */
+  oneLiner?: { en: string; es: string };
 }
 
 export interface MemberRef {
@@ -92,13 +95,19 @@ export interface BillDetail extends BillSummary {
 }
 
 export interface PlainExplanation {
+  oneLiner?: string;
   summary: string;
+  /** What would directly change for an ordinary person, or a plain "nothing directly". */
+  forYou?: string;
+  impacts?: { area: ImpactArea; effect: string }[];
   whyItMatters?: string;
   keyPoints?: string[];
   /** Which official document the AI text was grounded on. */
   groundedOn?: "crs_summary" | "bill_text";
   /** True when the official source changed after this explanation was written. */
   stale?: boolean;
+  /** Written with an older prompt that lacks newer sections (one-liner, impacts). */
+  outdated?: boolean;
   /** "ai" for generated text, "sample" for sample data. */
   kind: "ai" | "sample";
   model?: string;

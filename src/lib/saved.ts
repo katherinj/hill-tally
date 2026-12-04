@@ -1,10 +1,8 @@
 "use client";
 /**
- * Followed bills & members. Works signed-out (localStorage); when Supabase auth is configured and the
- * user is signed in, every change is mirrored to the `follows` table and server items are merged in.
+ * Followed bills & members, kept in this browser's localStorage. No account needed.
  */
 import { useSyncExternalStore } from "react";
-import { createClient } from "@/lib/supabase/client";
 
 export interface SavedItem {
   type: "bill" | "member";
@@ -60,53 +58,8 @@ export function useSaved() {
   };
 }
 
-async function remote() {
-  const supabase = createClient();
-  if (!supabase) return null;
-  const { data } = await supabase.auth.getUser();
-  return data.user ? { supabase, userId: data.user.id } : null;
-}
-
-export async function toggleSaved(item: Omit<SavedItem, "savedAt">) {
+export function toggleSaved(item: Omit<SavedItem, "savedAt">) {
   const items = read();
   const exists = items.some((i) => i.type === item.type && i.id === item.id);
   write(exists ? items.filter((i) => !(i.type === item.type && i.id === item.id)) : [{ ...item, savedAt: new Date().toISOString() }, ...items]);
-
-  const r = await remote().catch(() => null);
-  if (!r) return;
-  if (exists) {
-    await r.supabase.from("follows").delete().match({ user_id: r.userId, entity_type: item.type, entity_id: item.id });
-  } else {
-    await r.supabase
-      .from("follows")
-      .upsert({ user_id: r.userId, entity_type: item.type, entity_id: item.id, label: item.label }, { onConflict: "user_id,entity_type,entity_id" });
-  }
-}
-
-/** On sign-in: push local items up, pull server items down. */
-export async function syncSaved() {
-  const r = await remote().catch(() => null);
-  if (!r) return false;
-  const local = read();
-  if (local.length) {
-    await r.supabase.from("follows").upsert(
-      local.map((i) => ({ user_id: r.userId, entity_type: i.type, entity_id: i.id, label: i.label })),
-      { onConflict: "user_id,entity_type,entity_id" },
-    );
-  }
-  const { data } = await r.supabase.from("follows").select("entity_type, entity_id, label, created_at");
-  const merged = [...local];
-  for (const row of data ?? []) {
-    if (row.entity_type === "topic" || merged.some((i) => i.type === row.entity_type && i.id === row.entity_id)) continue;
-    const [congress, type, number] = String(row.entity_id).split("-");
-    merged.push({
-      type: row.entity_type,
-      id: row.entity_id,
-      label: row.label ?? row.entity_id,
-      href: row.entity_type === "bill" ? `/legislation/${congress}/${type}/${number}` : `/representatives/${row.entity_id}`,
-      savedAt: row.created_at,
-    });
-  }
-  write(merged);
-  return true;
 }
