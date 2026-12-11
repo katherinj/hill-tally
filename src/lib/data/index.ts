@@ -9,6 +9,7 @@ import { billLabel, currentCongress, NON_STATES, parseBillQuery } from "@/lib/ci
 import { PROMPT_VERSION, crsHash } from "@/lib/ai/explain";
 import { readBlurbs, readExplanation, type BillBlurb } from "@/lib/ai/store";
 import * as cg from "./congress-gov";
+import { fecEnabled, getCampaignMoney } from "./fec";
 import { lookupAddress, lookupZip } from "./geocode";
 import { getCommittees, getLegislators, getMemberCommittees, getSocial, LEGISLATORS_SOURCE, lisToBioguideMap } from "./legislators";
 import * as sample from "./sample";
@@ -202,6 +203,13 @@ export const getMember = cache(async (bioguideId: string): Promise<Sourced<Membe
     congressGovUrl: `https://www.congress.gov/member/${bioguideId}`,
   };
   return wrap(detail, [SOURCES.congressGov, SOURCES.legislators]);
+});
+
+/** Campaign totals from the FEC, or null when there's no key, no current campaign, or only sample data. */
+export const getMemberCampaign = cache(async (bioguideId: string, chamber: Chamber) => {
+  if (isSample || !fecEnabled()) return null;
+  const legislator = (await getLegislators()).find((l) => l.bioguideId === bioguideId);
+  return legislator ? getCampaignMoney(legislator.fecIds, chamber) : null;
 });
 
 /** Positions on the most recent roll calls in the member's chamber. */

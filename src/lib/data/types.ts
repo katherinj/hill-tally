@@ -169,6 +169,19 @@ export interface Member extends MemberRef {
   stateName?: string;
 }
 
+/** A campaign's money over a two-year FEC reporting period. Not the member's personal finances. */
+export interface CampaignMoney {
+  start: string;
+  end: string;
+  raised: number;
+  spent: number;
+  cash: number;
+  debt: number;
+  /** Where the money raised came from; `other` is whatever the FEC's categories don't account for. */
+  from: Record<"small" | "large" | "pacs" | "party" | "self" | "other", number>;
+  url: string;
+}
+
 export interface MemberDetail extends Member {
   firstServed?: number;
   termEnd?: string;

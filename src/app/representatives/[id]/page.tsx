@@ -5,10 +5,11 @@ import { ExternalLink, Globe, Mail, MapPin, Phone } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { fmt, formatDate, formatNumber } from "@/i18n/config";
 import { districtLabel, NON_STATES } from "@/lib/civic";
-import { attempt, getMember, getMemberVotes, isSample } from "@/lib/data";
+import { attempt, getMember, getMemberCampaign, getMemberVotes, isSample } from "@/lib/data";
 import { FollowButton, MemberAvatar, VoteRow } from "@/components/civic/cards";
 import { MemberPatternChart } from "@/components/civic/charts";
 import { VoteKindGuide } from "@/components/civic/vote-kind";
+import { MoneyPanel } from "@/components/civic/money-panel";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { DataBadge, EmptyState, Panel, PartyDot, PositionPill, SectionHeader, SourceNote } from "@/components/civic/primitives";
 
@@ -27,7 +28,7 @@ export default async function MemberPage({ params }: PageProps<"/representatives
   const m = res.value.data;
   if (!m) notFound();
 
-  const votesRes = await attempt(getMemberVotes(m.bioguideId, m.chamber));
+  const [votesRes, campaignRes] = await Promise.all([attempt(getMemberVotes(m.bioguideId, m.chamber)), attempt(getMemberCampaign(m.bioguideId, m.chamber))]);
   const role = m.chamber === "senate" ? t.reps.senator : NON_STATES.has(m.state) ? t.reps.delegate : t.reps.representative;
   const chamberName = m.chamber === "senate" ? t.reps.senate : t.reps.house;
   const contactKind = isSample ? "sample" : "official";
@@ -73,6 +74,8 @@ export default async function MemberPage({ params }: PageProps<"/representatives
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
+          <MoneyPanel campaign={campaignRes.ok ? campaignRes.value : null} chamber={m.chamber} />
+
           <Panel>
             <SectionHeader title={t.member.votingRecord} subtitle={fmt(t.member.votingRecordBody, { chamber: chamberName })} />
             {!votesRes.ok ? (

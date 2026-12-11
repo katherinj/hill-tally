@@ -24,6 +24,7 @@ async function get(file: string): Promise<any> {
 export interface Legislator {
   bioguideId: string;
   lisId?: string;
+  fecIds: string[];
   name: string;
   party: Party;
   state: string;
@@ -44,6 +45,7 @@ export async function getLegislators(): Promise<Legislator[]> {
     return {
       bioguideId: l.id.bioguide,
       lisId: l.id.lis,
+      fecIds: l.id.fec ?? [],
       name: l.name.official_full ?? `${l.name.first} ${l.name.last}`,
       party: normalizeParty(t.party),
       state: t.state,

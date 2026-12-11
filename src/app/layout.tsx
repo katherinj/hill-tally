@@ -8,6 +8,7 @@ import { isSample } from "@/lib/data";
 import { Footer } from "@/components/shell/footer";
 import { Header } from "@/components/shell/header";
 import { MobileNav } from "@/components/shell/mobile-nav";
+import { SiteAnalytics } from "@/components/shell/site-analytics";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 // Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers.
@@ -50,6 +51,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
             <MobileNav />
           </TooltipProvider>
         </I18nProvider>
+        <SiteAnalytics />
       </body>
     </html>
   );

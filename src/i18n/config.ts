@@ -35,4 +35,7 @@ export function formatRelative(value: string, locale: Locale, now = Date.now()) 
   return rtf.format(Math.round(diff / 86400), "day");
 }
 
+export const formatMoney = (n: number, locale: Locale) =>
+  new Intl.NumberFormat(intlLocale(locale), { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(n);
+
 export const formatNumber = (n: number, locale: Locale) => new Intl.NumberFormat(intlLocale(locale)).format(n);
