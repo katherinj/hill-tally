@@ -1,145 +1,100 @@
 import Link from "next/link";
 import { getI18n } from "@/i18n/server";
-import { fmt } from "@/i18n/config";
-import { attempt, getCongressInfo, getRecentBills, getRecentVotes, getTopicTally, isSample } from "@/lib/data";
-import { BillRow, VoteRow } from "@/components/civic/cards";
-import { VoteKindChart } from "@/components/civic/charts";
+import { attempt, getRecentBills, getRecentVotes, isSample } from "@/lib/data";
+import { BillCard, VoteCard } from "@/components/civic/cards";
 import { ErrorPanel } from "@/components/civic/error-panel";
-import { DataBadge, EmptyState, Panel, SectionHeader, SourceNote } from "@/components/civic/primitives";
+import { EmptyState, SourceNote } from "@/components/civic/primitives";
 import { SavedList } from "@/components/civic/saved-list";
 import { LocationForm } from "@/components/forms/location-form";
 
-const MILESTONE_STAGES = new Set(["passed_house", "passed_senate", "passed_both", "to_president"]);
+const CARDS = 4;
 
-export default async function OverviewPage() {
-  const { t, locale } = await getI18n();
-  const { congress, session } = getCongressInfo();
-  const [billsRes, votesRes] = await Promise.all([attempt(getRecentBills({ limit: 20 })), attempt(getRecentVotes({ limit: 20 }))]);
-  const topicsRes = billsRes.ok ? await attempt(getTopicTally(billsRes.value.data.bills)) : null;
+export default async function HomePage() {
+  const { t } = await getI18n();
+  const [billsRes, votesRes] = await Promise.all([attempt(getRecentBills({ limit: 40 })), attempt(getRecentVotes({ limit: 20 }))]);
 
-  const bills = billsRes.ok ? billsRes.value.data.bills : [];
-  const votes = votesRes.ok ? votesRes.value.data : [];
-  const milestones = bills.filter((b) => MILESTONE_STAGES.has(b.stage));
-  const passageCount = votes.filter((v) => v.kind === "passage").length;
+  const recent = billsRes.ok ? billsRes.value.data.bills : [];
+  // Bills we can explain in plain words come first; both groups stay in order of most recent activity.
+  const bills = [...recent.filter((b) => b.oneLiner), ...recent.filter((b) => !b.oneLiner)].slice(0, CARDS);
+  const anyPlain = bills.some((b) => b.oneLiner);
+  const votes = votesRes.ok ? votesRes.value.data.slice(0, CARDS) : [];
 
   return (
-    <div className="space-y-8">
-      <section className="grid gap-6 lg:grid-cols-[1.4fr_1fr] lg:items-end">
-        <div>
-          <p className="text-sm font-medium text-primary">{fmt(t.overview.session, { congress: locale === "es" ? congress : `${congress}th`, session })}</p>
-          <h1 className="mt-2 text-4xl font-semibold leading-[1.1] md:text-5xl">{t.overview.greeting}</h1>
-          <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-muted-foreground">{t.meta.description}</p>
-        </div>
-        <Panel className="bg-gradient-to-br from-card to-accent/40">
-          <h2 className="text-base font-semibold">{t.overview.findReps}</h2>
-          <p className="mb-4 mt-1 text-sm text-muted-foreground">{t.overview.findRepsBody}</p>
-          <LocationForm size="md" />
-        </Panel>
-      </section>
+    <div className="space-y-14 md:space-y-16">
+      <section>
+        <h1 className="max-w-[820px] text-[2.6rem] leading-[1.02] font-extrabold md:text-[3.55rem]">{t.overview.greeting}</h1>
+        <p className="mt-4 max-w-[640px] text-lg leading-normal text-body md:text-xl">{t.overview.intro}</p>
 
-      <section className="grid grid-cols-3 gap-3 md:gap-4">
-        {[
-          { label: t.overview.statBills, value: billsRes.ok ? bills.length : "—" },
-          { label: t.overview.statVotes, value: votesRes.ok ? votes.length : "—" },
-          { label: t.overview.statPassed, value: votesRes.ok ? passageCount : "—" },
-        ].map((s) => (
-          <div key={s.label} className="rounded-2xl border bg-card px-4 py-4 md:px-5">
-            <div className="font-mono text-2xl font-semibold tabular-nums md:text-3xl">{s.value}</div>
-            <div className="mt-1 text-xs text-muted-foreground md:text-sm">{s.label}</div>
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+          <div className="rounded-2xl bg-mint p-6 md:p-7">
+            <h2 className="mb-4 text-[1.7rem] leading-[1.1] font-bold">{t.overview.whoTitle}</h2>
+            <LocationForm layout="stack" />
           </div>
-        ))}
+          <QuestionCard href="/legislation" title={t.overview.workTitle} body={t.overview.workBody} link={t.overview.workLink} className="bg-peach" linkClassName="text-peach-ink" />
+          <QuestionCard href="/learn" title={t.overview.wordTitle} body={t.overview.wordBody} link={t.overview.wordLink} className="bg-sun" linkClassName="text-sun-ink" />
+        </div>
       </section>
 
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Panel>
-          <SectionHeader title={t.overview.latestBills} subtitle={t.overview.latestBillsBody} href="/legislation" />
-          {billsRes.ok ? (
-            <>
-              <div className="divide-y">
-                {bills.slice(0, 6).map((b) => (
-                  <BillRow key={b.id} bill={b} sample={isSample} />
-                ))}
-              </div>
-              <SourceNote className="mt-4" sources={billsRes.value.sources} fetchedAt={billsRes.value.fetchedAt} />
-            </>
-          ) : (
-            <ErrorPanel />
-          )}
-        </Panel>
-
-        <Panel>
-          <SectionHeader title={t.overview.recentVotes} subtitle={t.overview.recentVotesBody} href="/votes" />
-          {votesRes.ok ? (
-            votes.length ? (
-              <>
-                <div className="divide-y">
-                  {votes.slice(0, 6).map((v) => (
-                    <VoteRow key={v.id} vote={v} sample={isSample} />
-                  ))}
-                </div>
-                <SourceNote className="mt-4" sources={votesRes.value.sources} fetchedAt={votesRes.value.fetchedAt} />
-              </>
-            ) : (
-              <EmptyState>{t.votes.empty}</EmptyState>
-            )
-          ) : (
-            <ErrorPanel />
-          )}
-        </Panel>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Panel>
-          <SectionHeader title={t.overview.milestones} subtitle={t.overview.milestonesBody} />
-          {milestones.length ? (
-            <div className="divide-y">
-              {milestones.slice(0, 4).map((b) => (
-                <BillRow key={b.id} bill={b} sample={isSample} />
+      <section>
+        <HomeHeading title={anyPlain ? t.overview.latestBills : t.overview.latestBillsPlain} href="/legislation" link={t.overview.allBills} />
+        {billsRes.ok ? (
+          <>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {bills.map((b) => (
+                <BillCard key={b.id} bill={b} sample={isSample} />
               ))}
             </div>
-          ) : (
-            <EmptyState>{t.bills.empty}</EmptyState>
-          )}
-        </Panel>
+            {anyPlain && <p className="mt-4 text-sm text-muted-foreground">{t.overview.latestBillsNote}</p>}
+            <SourceNote className="mt-2" sources={billsRes.value.sources} fetchedAt={billsRes.value.fetchedAt} />
+          </>
+        ) : (
+          <ErrorPanel />
+        )}
+      </section>
 
-        <Panel>
-          <SectionHeader title={t.overview.trending} subtitle={t.overview.trendingBody} />
-          {topicsRes?.ok && topicsRes.value.data.length ? (
-            <ul className="space-y-2.5">
-              {topicsRes.value.data.map(({ topic, count }) => (
-                <li key={topic}>
-                  <Link href={`/explore?q=${encodeURIComponent(topic)}`} className="group block">
-                    <div className="flex items-baseline justify-between gap-3 text-sm">
-                      <span className="truncate font-medium group-hover:underline underline-offset-4">{topic}</span>
-                      <span className="font-mono text-xs text-muted-foreground tabular-nums">{count}</span>
-                    </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted">
-                      <div className="h-full rounded-full bg-primary/70" style={{ width: `${(count / topicsRes.value.data[0].count) * 100}%` }} />
-                    </div>
-                  </Link>
-                </li>
+      <section>
+        <HomeHeading title={t.overview.recentVotes} href="/votes" link={t.overview.allVotes} />
+        {!votesRes.ok ? (
+          <ErrorPanel />
+        ) : votes.length ? (
+          <>
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+              {votes.map((v) => (
+                <VoteCard key={v.id} vote={v} sample={isSample} />
               ))}
-            </ul>
-          ) : (
-            <EmptyState>{t.data.notAvailable}</EmptyState>
-          )}
-          <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
-            <DataBadge kind={isSample ? "sample" : "official"} /> {t.bills.policyArea}
-          </div>
-        </Panel>
+            </div>
+            <SourceNote className="mt-4" sources={votesRes.value.sources} fetchedAt={votesRes.value.fetchedAt} />
+          </>
+        ) : (
+          <EmptyState>{t.votes.empty}</EmptyState>
+        )}
+      </section>
 
-        <Panel>
-          <SectionHeader title={t.overview.yourSaved} href="/saved" />
-          <SavedList limit={5} emptyText={t.overview.yourSavedEmpty} />
-        </Panel>
-      </div>
+      <section>
+        <HomeHeading title={t.overview.yourSaved} href="/saved" link={t.overview.viewAll} />
+        <SavedList limit={5} emptyText={t.overview.yourSavedEmpty} />
+      </section>
+    </div>
+  );
+}
 
-      {votesRes.ok && votes.length > 0 && (
-        <Panel>
-          <SectionHeader title={t.votes.kindLabel} subtitle={t.votes.subtitle} />
-          <VoteKindChart votes={votes} />
-        </Panel>
-      )}
+function QuestionCard({ href, title, body, link, className, linkClassName }: { href: string; title: string; body: string; link: string; className: string; linkClassName: string }) {
+  return (
+    <Link href={href} className={`group flex flex-col gap-3 rounded-2xl p-6 md:p-7 ${className}`}>
+      <h2 className="text-[1.7rem] leading-[1.1] font-bold">{title}</h2>
+      <p className="text-base leading-normal">{body}</p>
+      <span className={`mt-auto pt-3 text-base font-bold underline-offset-4 group-hover:underline ${linkClassName}`}>{link} →</span>
+    </Link>
+  );
+}
+
+function HomeHeading({ title, href, link }: { title: string; href: string; link: string }) {
+  return (
+    <div className="mb-5 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+      <h2 className="text-3xl font-extrabold md:text-4xl">{title}</h2>
+      <Link href={href} className="inline-flex min-h-11 items-center text-base font-bold text-primary underline-offset-4 hover:underline">
+        {link} →
+      </Link>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import "server-only";
 import { cache } from "react";
 import { billLabel, currentCongress, NON_STATES, parseBillQuery } from "@/lib/civic";
 import { PROMPT_VERSION, crsHash } from "@/lib/ai/explain";
-import { readExplanation, readOneLiners } from "@/lib/ai/store";
+import { readBlurbs, readExplanation, type BillBlurb } from "@/lib/ai/store";
 import * as cg from "./congress-gov";
 import { lookupAddress, lookupZip } from "./geocode";
 import { getCommittees, getLegislators, getMemberCommittees, getSocial, LEGISLATORS_SOURCE, lisToBioguideMap } from "./legislators";
@@ -58,14 +58,14 @@ export const getRecentBills = cache(async (opts: { type?: BillType; limit?: numb
   }
   const { congress } = currentCongress();
   const res = await cg.listBills({ congress, ...opts });
-  const bills = await withOneLiners(res.bills);
+  const bills = await withBlurbs(res.bills);
   return wrap({ ...res, bills }, bills.some((b) => b.oneLiner) ? [SOURCES.congressGov, SOURCES.ai] : [SOURCES.congressGov]);
 });
 
-/** Adds stored AI one-liners to bill summaries. Never fails: a list without one-liners is fine. */
-async function withOneLiners<T extends BillSummary>(bills: T[]): Promise<T[]> {
-  const lines = await readOneLiners(bills.map((b) => b.id)).catch(() => new Map<string, { en: string; es: string }>());
-  return bills.map((b) => (lines.has(b.id) ? { ...b, oneLiner: lines.get(b.id) } : b));
+/** Adds stored AI summaries to bills. Never fails: a list without them is fine. */
+async function withBlurbs<T extends BillSummary>(bills: T[]): Promise<T[]> {
+  const blurbs = await readBlurbs(bills.map((b) => b.id)).catch(() => new Map<string, BillBlurb>());
+  return bills.map((b) => ({ ...b, ...blurbs.get(b.id) }));
 }
 
 export const getBill = cache(async (congress: number, type: BillType, number: string): Promise<Sourced<BillDetail | null>> => {
@@ -112,7 +112,7 @@ export async function searchBills(q: string, limit = 20): Promise<Sourced<BillSu
     const words = q.toLowerCase().split(/\s+/).filter(Boolean);
     found = bills.filter((b) => words.every((w) => b.title.toLowerCase().includes(w))).slice(0, limit);
   }
-  const withLines = await withOneLiners(found);
+  const withLines = await withBlurbs(found);
   return wrap(withLines, withLines.some((b) => b.oneLiner) ? [SOURCES.congressGov, SOURCES.ai] : [SOURCES.congressGov]);
 }
 
@@ -248,17 +248,6 @@ export async function searchCommittees(q: string, limit = 8) {
     [SOURCES.legislators],
   );
 }
-
-/** Policy areas among recently updated bills, counted by HillTally (a derived statistic, not an official ranking). */
-export const getTopicTally = cache(async (bills: BillSummary[]): Promise<Sourced<{ topic: string; count: number }[]>> => {
-  const areas = isSample
-    ? bills.map((b) => b.policyArea)
-    : await Promise.all(bills.slice(0, 15).map((b) => cg.getBillPolicyArea(b.congress, b.type, b.number).catch(() => undefined)));
-  const counts = new Map<string, number>();
-  for (const a of areas) if (a) counts.set(a, (counts.get(a) ?? 0) + 1);
-  const data = [...counts.entries()].map(([topic, count]) => ({ topic, count })).sort((a, b) => b.count - a.count).slice(0, 6);
-  return wrap(data, [isSample ? SOURCES.sample : SOURCES.congressGov]);
-});
 
 /** Runs a data call and captures failure, so one unreachable source doesn't take down a whole page. */
 export async function attempt<T>(p: Promise<T>): Promise<{ ok: true; value: T } | { ok: false; error: string }> {

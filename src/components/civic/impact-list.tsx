@@ -25,17 +25,15 @@ const ICON: Record<ImpactArea, typeof Receipt> = {
 export function ImpactList({ impacts, t }: { impacts: { area: ImpactArea; effect: string }[]; t: Dictionary }) {
   if (!impacts.length) return <p className="text-sm text-muted-foreground">{t.bills.noImpacts}</p>;
   return (
-    <ul className="grid gap-2 sm:grid-cols-2">
+    <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {impacts.map(({ area, effect }) => {
         const Icon = ICON[area] ?? Scale;
         return (
-          <li key={area} className="flex gap-3 rounded-xl border bg-card p-3">
-            <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-              <Icon className="size-4" aria-hidden />
-            </span>
+          <li key={area} className="flex gap-3 rounded-xl bg-surface p-4">
+            <Icon className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
             <div className="min-w-0">
-              <div className="text-sm font-semibold">{t.impactAreas[area] ?? area}</div>
-              <p className="mt-0.5 text-sm leading-snug text-muted-foreground">{effect}</p>
+              <div className="text-base font-bold">{t.impactAreas[area] ?? area}</div>
+              <p className="mt-0.5 text-base leading-snug text-body">{effect}</p>
             </div>
           </li>
         );

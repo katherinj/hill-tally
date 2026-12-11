@@ -58,11 +58,11 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
         <div className="mt-3 flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
           <div className="max-w-3xl">
             <div className="flex flex-wrap items-center gap-2.5">
-              <span className="font-mono text-lg font-semibold text-primary">{label}</span>
+              <span className="text-lg font-semibold text-primary">{label}</span>
               <StagePill stage={bill.stage} />
               {isSample && <DataBadge kind="sample" />}
             </div>
-            <h1 className="mt-2 text-2xl leading-snug font-semibold md:text-3xl">{bill.title}</h1>
+            <h1 className="mt-2 text-3xl leading-tight font-extrabold md:text-4xl">{bill.title}</h1>
             {bill.laws.length > 0 && (
               <p className="mt-2 text-sm font-medium text-primary">{fmt(t.bills.becameLaw, { law: bill.laws.map((x) => `${x.type} ${x.number}`).join(", ") })}</p>
             )}
@@ -70,7 +70,7 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
           <div className="flex shrink-0 flex-wrap gap-2">
             <FollowButton item={{ type: "bill", id: bill.id, label, sublabel: bill.title, href: billPath(bill.congress, bill.type, bill.number) }} />
             {!isSample && (
-              <a href={bill.congressGovUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted">
+              <a href={bill.congressGovUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-foreground bg-background px-4 text-base font-bold hover:bg-mint">
                 <ExternalLink className="size-4" aria-hidden /> Congress.gov
               </a>
             )}
@@ -79,7 +79,7 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
       </header>
 
       <Panel>
-        <h2 className="mb-5 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t.bills.timeline}</h2>
+        <h2 className="mb-5 text-xl font-bold">{t.bills.timeline}</h2>
         <BillStageTrack type={bill.type} stage={bill.stage} />
         {!needsBothChambers(bill.type) && <p className="mt-5 text-sm text-muted-foreground">{t.bills.resolutionNote}</p>}
         {bill.latestAction && (
@@ -89,32 +89,32 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
         )}
       </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <Panel className="border-primary/15">
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">{t.bills.plainSummary}</h2>
+          <Panel className="border-2 border-foreground bg-card">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">{t.bills.plainSummary}</h2>
               {primary && <DataBadge kind={primary.kind} />}
             </div>
             {primary ? (
-              <div className="space-y-4 text-[15px] leading-relaxed" lang={locale}>
-                {primary.oneLiner && <p className="text-lg leading-snug font-semibold">{primary.oneLiner}</p>}
+              <div className="space-y-4 text-base leading-relaxed" lang={locale}>
+                {primary.oneLiner && <p className="font-heading text-2xl leading-snug font-bold">{primary.oneLiner}</p>}
                 <p>{primary.summary}</p>
                 {primary.forYou && (
-                  <div className="rounded-xl border border-primary/20 bg-primary/5 px-4 py-3">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-primary">{t.bills.forYou}</div>
+                  <div className="rounded-xl bg-mint px-5 py-4">
+                    <div className="text-base font-bold text-primary">{t.bills.forYou}</div>
                     <p className="mt-1">{primary.forYou}</p>
                   </div>
                 )}
                 {primary.impacts && (
                   <div>
-                    <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.bills.impacts}</div>
+                    <div className="mb-2 text-base font-bold text-muted-foreground">{t.bills.impacts}</div>
                     <ImpactList impacts={primary.impacts} t={t} />
                   </div>
                 )}
                 {primary.keyPoints && primary.keyPoints.length > 0 && (
                   <div>
-                    <div className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t.bills.keyPoints}</div>
+                    <div className="text-base font-bold text-muted-foreground">{t.bills.keyPoints}</div>
                     <ul className="mt-2 list-disc space-y-1 pl-5 marker:text-primary/60">
                       {primary.keyPoints.map((k, i) => (
                         <li key={i}>{k}</li>
@@ -123,8 +123,8 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
                   </div>
                 )}
                 {primary.whyItMatters && (
-                  <div className="rounded-xl bg-accent/60 px-4 py-3">
-                    <div className="text-xs font-semibold uppercase tracking-wide text-accent-foreground">{t.bills.whyItMatters}</div>
+                  <div className="rounded-xl bg-sun px-5 py-4">
+                    <div className="text-base font-bold text-sun-ink">{t.bills.whyItMatters}</div>
                     <p className="mt-1">{primary.whyItMatters}</p>
                   </div>
                 )}
@@ -166,13 +166,13 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
           </Panel>
 
           <Panel>
-            <div className="mb-3 flex items-center justify-between gap-3">
-              <h2 className="text-lg font-semibold">{t.bills.officialSummary}</h2>
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">{t.bills.officialSummary}</h2>
               <DataBadge kind={isSample ? "sample" : "official"} />
             </div>
             {bill.crsSummary ? (
               <>
-                <div className="space-y-3 text-[15px] leading-relaxed" lang="en">
+                <div className="space-y-3 text-base leading-relaxed" lang="en">
                   {bill.crsSummary.text.split("\n").filter(Boolean).slice(0, 12).map((p, i) => (
                     <p key={i}>{p}</p>
                   ))}
@@ -186,7 +186,7 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
             )}
             <div className="mt-4 flex flex-wrap gap-2">
               {bill.textUrl && (
-                <a href={bill.textUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted">
+                <a href={bill.textUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-foreground bg-background px-4 text-base font-bold hover:bg-mint">
                   <FileText className="size-4" aria-hidden /> {t.bills.readText}
                 </a>
               )}
@@ -194,7 +194,7 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">{t.bills.votes}</h2>
+            <h2 className="mb-3 text-xl font-bold">{t.bills.votes}</h2>
             {bill.votes.length ? (
               <div className="divide-y">
                 {bill.votes.map((v) => (
@@ -207,7 +207,7 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
           </Panel>
 
           <Panel>
-            <h2 className="mb-4 text-lg font-semibold">{t.bills.actions}</h2>
+            <h2 className="mb-4 text-xl font-bold">{t.bills.actions}</h2>
             <ol className="relative space-y-4 border-l pl-5">
               {showAll.map((a, i) => (
                 <ActionItem key={i} date={formatDate(a.date, locale)} text={a.text} first={i === 0} />
@@ -256,8 +256,8 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 flex items-baseline justify-between text-base font-semibold">
-              {t.bills.cosponsors} <span className="font-mono text-sm text-muted-foreground">{bill.cosponsorCount}</span>
+            <h2 className="mb-3 flex items-baseline justify-between text-base font-bold">
+              {t.bills.cosponsors} <span className="text-sm text-muted-foreground">{bill.cosponsorCount}</span>
             </h2>
             {bill.cosponsors.length ? (
               <ul className="space-y-1.5 text-sm">
@@ -279,7 +279,7 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-base font-semibold">{t.bills.committees}</h2>
+            <h2 className="mb-3 text-base font-bold">{t.bills.committees}</h2>
             {bill.committees.length ? (
               <ul className="space-y-1.5 text-sm">
                 {bill.committees.map((c) => (
@@ -293,14 +293,14 @@ export default async function BillPage({ params }: PageProps<"/legislation/[cong
 
           {bill.relatedBills.length > 0 && (
             <Panel>
-              <h2 className="mb-3 text-base font-semibold">{t.bills.related}</h2>
+              <h2 className="mb-3 text-base font-bold">{t.bills.related}</h2>
               <ul className="space-y-3 text-sm">
                 {bill.relatedBills.slice(0, 8).map((r) => {
                   const [c, ty, n] = r.id.split("-");
                   return (
                     <li key={r.id}>
                       <Link href={`/legislation/${c}/${ty}/${n}`} className="group block">
-                        <span className="font-mono text-[13px] font-semibold text-primary">{r.label}</span>
+                        <span className="text-sm font-semibold text-primary">{r.label}</span>
                         <span className="ml-2 text-xs text-muted-foreground">{r.relationship}</span>
                         <span className="mt-0.5 line-clamp-2 block group-hover:underline underline-offset-4">{r.title}</span>
                       </Link>

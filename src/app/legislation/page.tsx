@@ -5,10 +5,10 @@ import { fmt } from "@/i18n/config";
 import { BILL_TYPES, isBillType } from "@/lib/civic";
 import { attempt, getCongressInfo, getRecentBills, isSample } from "@/lib/data";
 import type { BillStage } from "@/lib/data/types";
-import { BillRow } from "@/components/civic/cards";
+import { BillCard } from "@/components/civic/cards";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { FilterPills } from "@/components/civic/filter-pills";
-import { EmptyState, PageHeader, Panel, SourceNote } from "@/components/civic/primitives";
+import { EmptyState, PageHeader, SourceNote } from "@/components/civic/primitives";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -54,15 +54,15 @@ export default async function LegislationPage({ searchParams }: PageProps<"/legi
         />
       </div>
 
-      <Panel>
+      <div>
         {!res.ok ? (
           <ErrorPanel />
         ) : bills.length === 0 ? (
           <EmptyState>{t.bills.empty}</EmptyState>
         ) : (
-          <div className="divide-y">
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
             {bills.map((b) => (
-              <BillRow key={b.id} bill={b} sample={isSample} />
+              <BillCard key={b.id} bill={b} sample={isSample} />
             ))}
           </div>
         )}
@@ -72,14 +72,14 @@ export default async function LegislationPage({ searchParams }: PageProps<"/legi
             {page * PAGE_SIZE < total && (
               <Link
                 href={`/legislation?${new URLSearchParams({ ...(type && { type }), ...(stage && { stage }), page: String(page + 1) })}`}
-                className="inline-flex h-9 shrink-0 items-center rounded-lg border px-4 text-sm font-medium hover:bg-muted"
+                className="inline-flex h-11 shrink-0 items-center rounded-xl border-2 border-foreground bg-background px-4 text-base font-bold hover:bg-mint"
               >
                 {t.bills.loadMore}
               </Link>
             )}
           </div>
         )}
-      </Panel>
+      </div>
     </div>
   );
 }

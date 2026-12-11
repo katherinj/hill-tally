@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { Loader2, Sparkles } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { useI18n } from "@/i18n/client";
 import { explainBill, type ExplainResult } from "@/app/legislation/actions";
 
@@ -25,12 +25,12 @@ export function ExplainButton({ congress, type, number, label }: { congress: num
             else setError(r.reason);
           })
         }
-        className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-4 text-sm font-medium text-primary-foreground transition-all hover:bg-primary/90 active:translate-y-px disabled:opacity-70"
+        className="inline-flex min-h-12 items-center gap-2 rounded-xl bg-primary px-5 py-2 text-base font-bold text-primary-foreground transition-colors hover:bg-accent-foreground disabled:opacity-70"
       >
-        {pending ? <Loader2 className="size-4 animate-spin" aria-hidden /> : <Sparkles className="size-4" aria-hidden />}
+        {pending && <Loader2 className="size-4 animate-spin" aria-hidden />}
         {pending ? t.bills.explaining : (label ?? t.bills.explain)}
       </button>
-      <p className="text-xs text-muted-foreground">{pending ? t.bills.explainingHint : t.bills.explainHint}</p>
+      <p className="text-sm text-muted-foreground">{pending ? t.bills.explainingHint : t.bills.explainHint}</p>
       {error && <p role="alert" className="text-sm text-destructive">{t.bills.explainErrors[error]}</p>}
     </div>
   );

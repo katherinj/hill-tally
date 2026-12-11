@@ -6,18 +6,16 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-mint: var(--mint);
+  --color-peach: var(--peach);
+  --color-peach-ink: var(--peach-ink);
+  --color-sun: var(--sun);
+  --color-sun-ink: var(--sun-ink);
+  --color-body: var(--body);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-geist-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
+  --font-sans: var(--font-atkinson);
+  --font-heading: var(--font-bricolage);
   --color-chart-5: var(--chart-5);
   --color-party-d: var(--party-d);
   --color-party-r: var(--party-r);
@@ -50,36 +48,43 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 14px;
+  --radius-2xl: 24px;
+  --radius-3xl: 24px;
+  --radius-4xl: 24px;
 }
 
 :root {
-  /* HillTally palette — warm neutral canvas, charcoal ink, one deep navy accent. */
-  --background: oklch(0.985 0.002 85);
-  --foreground: oklch(0.2 0.012 260);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.012 260);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.012 260);
-  --primary: oklch(0.3 0.07 262);
-  --primary-foreground: oklch(0.985 0.002 85);
-  --secondary: oklch(0.955 0.004 85);
-  --secondary-foreground: oklch(0.25 0.015 260);
-  --muted: oklch(0.955 0.004 85);
-  --muted-foreground: oklch(0.5 0.012 260);
-  --accent: oklch(0.945 0.012 262);
-  --accent-foreground: oklch(0.3 0.07 262);
-  --destructive: oklch(0.55 0.19 27);
-  --border: oklch(0.912 0.005 85);
-  --input: oklch(0.9 0.005 85);
-  --ring: oklch(0.55 0.08 262);
-  --radius: 0.75rem;
+  /* HillTally "Neighborhood": white page, flat color blocks, dark ink, one green. No shadows or gradients. */
+  --background: #ffffff;
+  --foreground: #1d2421;
+  --body: #3f4743;
+  --surface: #f4f6f5;
+  --mint: #e3f2ea;
+  --peach: #ffe8d6;
+  --peach-ink: #8a3a0e;
+  --sun: #fff3c4;
+  --sun-ink: #6b5200;
+  --card: #ffffff;
+  --card-foreground: #1d2421;
+  --popover: #ffffff;
+  --popover-foreground: #1d2421;
+  --primary: #1e6e50;
+  --primary-foreground: #ffffff;
+  --secondary: #e6ebe8;
+  --secondary-foreground: #1d2421;
+  --muted: #e6ebe8;
+  --muted-foreground: #57605b;
+  --accent: #e3f2ea;
+  --accent-foreground: #13513a;
+  --destructive: oklch(0.5 0.19 27);
+  --border: #d8dfdb;
+  --input: #1d2421;
+  --ring: #1e6e50;
+  --radius: 14px;
 
   /* Semantic data colors. Party hues are muted and used only as small markers. */
   --party-d: oklch(0.55 0.13 255);
@@ -89,66 +94,18 @@
   --vote-yes: oklch(0.58 0.09 180);
   --vote-no: oklch(0.72 0.12 70);
   --vote-present: oklch(0.7 0.04 280);
-  --vote-nv: oklch(0.86 0.005 85);
+  --vote-nv: #c9d1cd;
   /* Source kinds */
-  --src-official: oklch(0.3 0.07 262);
-  --src-community: oklch(0.5 0.08 200);
-  --src-ai: oklch(0.52 0.14 300);
-  --src-sample: oklch(0.6 0.13 70);
+  --src-official: #13513a;
+  --src-community: oklch(0.45 0.08 220);
+  --src-ai: #8a3a0e;
+  --src-sample: #6b5200;
 
-  --chart-1: oklch(0.3 0.07 262);
+  --chart-1: #1e6e50;
   --chart-2: oklch(0.58 0.09 180);
   --chart-3: oklch(0.72 0.12 70);
   --chart-4: oklch(0.6 0.03 280);
-  --chart-5: oklch(0.82 0.03 262);
-  --sidebar: oklch(0.975 0.003 85);
-  --sidebar-foreground: oklch(0.25 0.015 260);
-  --sidebar-primary: oklch(0.3 0.07 262);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.94 0.006 85);
-  --sidebar-accent-foreground: oklch(0.2 0.012 260);
-  --sidebar-border: oklch(0.912 0.005 85);
-  --sidebar-ring: oklch(0.55 0.08 262);
-}
-
-.dark {
-  --background: oklch(0.17 0.01 260);
-  --foreground: oklch(0.95 0.004 85);
-  --card: oklch(0.21 0.012 260);
-  --card-foreground: oklch(0.95 0.004 85);
-  --popover: oklch(0.21 0.012 260);
-  --popover-foreground: oklch(0.95 0.004 85);
-  --primary: oklch(0.82 0.06 262);
-  --primary-foreground: oklch(0.2 0.03 262);
-  --secondary: oklch(0.26 0.012 260);
-  --secondary-foreground: oklch(0.95 0.004 85);
-  --muted: oklch(0.26 0.012 260);
-  --muted-foreground: oklch(0.7 0.01 260);
-  --accent: oklch(0.28 0.03 262);
-  --accent-foreground: oklch(0.9 0.04 262);
-  --destructive: oklch(0.7 0.17 25);
-  --border: oklch(1 0 0 / 9%);
-  --input: oklch(1 0 0 / 14%);
-  --ring: oklch(0.6 0.08 262);
-  --party-d: oklch(0.68 0.12 255);
-  --party-r: oklch(0.68 0.14 25);
-  --party-i: oklch(0.7 0.03 280);
-  --vote-yes: oklch(0.7 0.1 180);
-  --vote-no: oklch(0.78 0.12 70);
-  --vote-present: oklch(0.72 0.04 280);
-  --vote-nv: oklch(0.35 0.01 260);
-  --src-official: oklch(0.82 0.06 262);
-  --src-community: oklch(0.72 0.08 200);
-  --src-ai: oklch(0.75 0.12 300);
-  --src-sample: oklch(0.78 0.12 70);
-  --sidebar: oklch(0.19 0.01 260);
-  --sidebar-foreground: oklch(0.92 0.004 85);
-  --sidebar-primary: oklch(0.82 0.06 262);
-  --sidebar-primary-foreground: oklch(0.2 0.03 262);
-  --sidebar-accent: oklch(0.25 0.012 260);
-  --sidebar-accent-foreground: oklch(0.95 0.004 85);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.6 0.08 262);
+  --chart-5: #a9c9ba;
 }
 
 @layer base {
@@ -158,13 +115,20 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* 17px on phones, 18px up from there: everything sized in rem scales with it. */
   html {
     @apply font-sans;
+    font-size: 106.25%;
+  }
+  @media (min-width: 768px) {
+    html {
+      font-size: 112.5%;
+    }
   }
 }
 @layer base {
   h1, h2, h3 {
-    @apply tracking-tight text-balance;
+    @apply font-heading tracking-tight text-balance;
   }
   ::selection {
     background: color-mix(in oklch, var(--primary) 18%, transparent);

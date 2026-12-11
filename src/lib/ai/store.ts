@@ -4,6 +4,7 @@ import "server-only";
  * server-side with the service-role key. Without Supabase: an in-memory map, fine for local development only.
  */
 import { createAdminClient } from "@/lib/supabase/admin";
+import type { BillSummary } from "@/lib/data/types";
 import type { ExplanationBody } from "./explain";
 
 export interface StoredExplanation {
@@ -60,33 +61,42 @@ export async function writeExplanation(billId: string, e: StoredExplanation) {
   if (error) throw new Error(`Saving explanation failed: ${error.message}`);
 }
 
+/** The short parts of an explanation, for bill cards. */
+export type BillBlurb = Required<Pick<BillSummary, "oneLiner" | "forYou" | "impactAreas">>;
+
+const toBlurb = (en: ExplanationBody, es: ExplanationBody): BillBlurb => ({
+  oneLiner: { en: en.oneLiner, es: es.oneLiner },
+  forYou: { en: en.forYou, es: es.forYou },
+  impactAreas: (en.impacts ?? []).map((i) => i.area),
+});
+
 /**
- * One-line summaries for a list of bills, newest explanation per bill and language.
+ * Card-sized summaries for a list of bills, from the newest explanation per bill and language.
  * Missing bills are simply absent; any failure returns an empty map so lists still render.
  */
-export async function readOneLiners(billIds: string[]): Promise<Map<string, { en: string; es: string }>> {
-  const out = new Map<string, { en: string; es: string }>();
+export async function readBlurbs(billIds: string[]): Promise<Map<string, BillBlurb>> {
+  const out = new Map<string, BillBlurb>();
   if (!billIds.length) return out;
   const supabase = createAdminClient();
   if (!supabase) {
     for (const id of billIds) {
       const e = memory.get(id);
-      if (e?.en.oneLiner && e.es.oneLiner) out.set(id, { en: e.en.oneLiner, es: e.es.oneLiner });
+      if (e?.en.oneLiner && e.es.oneLiner) out.set(id, toBlurb(e.en, e.es));
     }
     return out;
   }
   const { data, error } = await supabase
     .from("bill_explanations")
-    .select("bill_id, locale, one_liner:body->>oneLiner, created_at")
+    .select("bill_id, locale, oneLiner:body->>oneLiner, forYou:body->>forYou, impacts:body->impacts, created_at")
     .in("bill_id", billIds)
     .order("created_at", { ascending: false });
   if (error || !data) return out;
-  const seen = new Map<string, { en?: string; es?: string }>();
-  for (const row of data as { bill_id: string; locale: "en" | "es"; one_liner: string | null }[]) {
+  const seen = new Map<string, { en?: ExplanationBody; es?: ExplanationBody }>();
+  for (const row of data as unknown as ({ bill_id: string; locale: "en" | "es" } & ExplanationBody)[]) {
     const entry = seen.get(row.bill_id) ?? {};
-    if (entry[row.locale] === undefined) entry[row.locale] = row.one_liner ?? "";
+    entry[row.locale] ??= row;
     seen.set(row.bill_id, entry);
   }
-  for (const [id, e] of seen) if (e.en && e.es) out.set(id, { en: e.en, es: e.es });
+  for (const [id, { en, es }] of seen) if (en?.oneLiner && es?.oneLiner) out.set(id, toBlurb(en, es));
   return out;
 }

@@ -31,23 +31,23 @@ export function MemberVoteTable({ members }: { members: MemberVote[] }) {
             onChange={(e) => setQ(e.target.value)}
             placeholder={t.votes.filterMembers}
             aria-label={t.votes.filterMembers}
-            className="h-10 w-full rounded-xl border bg-card pl-9 pr-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+            className="h-12 w-full rounded-xl border-2 border-input bg-card pl-9 pr-3 text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
           />
         </div>
-        <div className="flex gap-1" role="group">
+        <div className="flex flex-wrap gap-1" role="group">
           {(["", ...ORDER] as const).map((p) => (
             <button
               key={p || "all"}
               onClick={() => setPos(p)}
               aria-pressed={pos === p}
-              className={`h-10 rounded-lg px-3 text-xs font-medium ring-1 ring-inset ${pos === p ? "bg-primary text-primary-foreground ring-primary" : "ring-border hover:bg-muted"}`}
+              className={`h-12 rounded-full px-4 text-sm font-bold ${pos === p ? "bg-foreground text-background" : "bg-card hover:bg-muted"}`}
             >
               {p ? t.positions[p] : t.explore.tabs.all}
             </button>
           ))}
         </div>
       </div>
-      <ul className="grid gap-x-6 sm:grid-cols-2">
+      <ul className="grid grid-cols-1 gap-x-6 sm:grid-cols-2">
         {shown.map((m) => (
           <li key={`${m.bioguideId ?? m.name}-${m.state}`} className="flex items-center justify-between gap-3 border-b py-2 text-sm">
             <span className="flex min-w-0 items-center gap-2">

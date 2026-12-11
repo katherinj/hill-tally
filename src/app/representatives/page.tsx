@@ -52,7 +52,7 @@ export default async function RepresentativesPage({ searchParams }: PageProps<"/
     <div>
       <PageHeader title={t.reps.title} subtitle={t.reps.subtitle} />
 
-      <Panel className="mb-8">
+      <Panel className="mb-10 bg-mint">
         <LocationForm defaultZip={zip} defaultAddress={address} />
         <details className="mt-4 text-sm text-muted-foreground">
           <summary className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-foreground/80">
@@ -67,15 +67,15 @@ export default async function RepresentativesPage({ searchParams }: PageProps<"/
       {choices.length > 0 && (
         <Panel className="mb-8">
           <p className="mb-4 text-sm">{fmt(t.reps.multipleDistricts, { count: choices.length })}</p>
-          <ul className="grid gap-2 sm:grid-cols-2">
+          <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {choices.map((c) => (
               <li key={`${c.state}-${c.district}`}>
                 <Link
                   href={`/representatives?zip=${zip ?? ""}&state=${c.state}&district=${c.district}`}
-                  className="flex items-center justify-between rounded-xl border px-4 py-3 hover:bg-muted/60"
+                  className="flex items-center justify-between rounded-xl bg-card px-4 py-3 hover:bg-mint"
                 >
                   <span>
-                    <span className="font-mono font-semibold">{districtLabel(c.state, c.district)}</span>
+                    <span className="font-semibold">{districtLabel(c.state, c.district)}</span>
                     {c.share !== undefined && <span className="ml-2 text-xs text-muted-foreground">{fmt(t.reps.shareOfZip, { pct: Math.round(c.share * 100) })}</span>}
                   </span>
                   <ChevronRight className="size-4 text-muted-foreground" aria-hidden />
@@ -89,7 +89,7 @@ export default async function RepresentativesPage({ searchParams }: PageProps<"/
       {match && delegation && (
         <div className="space-y-8">
           <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-            <h2 className="text-2xl font-semibold">
+            <h2 className="text-3xl font-extrabold">
               {stateName} · {match.district === 0 ? t.reps.atLarge : fmt(t.reps.district, { district: match.district })}
             </h2>
             {matchedAddress && (
@@ -104,8 +104,8 @@ export default async function RepresentativesPage({ searchParams }: PageProps<"/
           ) : (
             <>
               <section>
-                <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t.reps.house}</h3>
-                <div className="grid gap-4 md:grid-cols-2">
+                <h3 className="mb-4 text-xl font-bold">{t.reps.house}</h3>
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {delegation.value.data.representative ? (
                     <MemberCard member={delegation.value.data.representative} role={isTerritory ? t.reps.delegate : t.reps.representative} sample={isSample} />
                   ) : (
@@ -115,8 +115,8 @@ export default async function RepresentativesPage({ searchParams }: PageProps<"/
               </section>
               {!isTerritory && (
                 <section>
-                  <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted-foreground">{t.reps.senate}</h3>
-                  <div className="grid gap-4 md:grid-cols-2">
+                  <h3 className="mb-4 text-xl font-bold">{t.reps.senate}</h3>
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {delegation.value.data.senators.length ? (
                       delegation.value.data.senators.map((s) => <MemberCard key={s.bioguideId} member={s} role={t.reps.senator} sample={isSample} />)
                     ) : (

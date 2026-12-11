@@ -1,13 +1,12 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { getI18n } from "@/i18n/server";
 import { attempt, getRecentVotes, isSample } from "@/lib/data";
 import type { Chamber, VoteKind } from "@/lib/data/types";
-import { VoteRow } from "@/components/civic/cards";
-import { VoteKindChart } from "@/components/civic/charts";
-import { VoteKindInfoButton } from "@/components/civic/vote-kind";
+import { VoteCard } from "@/components/civic/cards";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { FilterPills } from "@/components/civic/filter-pills";
-import { EmptyState, PageHeader, Panel, SectionHeader, SourceNote } from "@/components/civic/primitives";
+import { EmptyState, PageHeader, SourceNote } from "@/components/civic/primitives";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -27,7 +26,11 @@ export default async function VotesPage({ searchParams }: PageProps<"/votes">) {
 
   return (
     <div>
-      <PageHeader title={t.votes.title} subtitle={t.votes.subtitle} />
+      <PageHeader title={t.votes.title} subtitle={t.votes.subtitle}>
+        <Link href="/learn#words" className="inline-flex min-h-11 shrink-0 items-center text-base font-bold text-primary underline-offset-4 hover:underline">
+          {t.overview.wordLink} →
+        </Link>
+      </PageHeader>
       <div className="mb-6 space-y-3">
         <FilterPills
           label={t.explore.chamber}
@@ -51,42 +54,21 @@ export default async function VotesPage({ searchParams }: PageProps<"/votes">) {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_300px]">
-        <Panel>
+      <div>
+        <div>
           {!res.ok ? (
             <ErrorPanel />
           ) : votes.length === 0 ? (
             <EmptyState>{t.votes.empty}</EmptyState>
           ) : (
-            <div className="divide-y">
+            <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
               {votes.map((v) => (
-                <VoteRow key={v.id} vote={v} sample={isSample} />
+                <VoteCard key={v.id} vote={v} sample={isSample} />
               ))}
             </div>
           )}
           {res.ok && <SourceNote className="mt-6" sources={res.value.sources} fetchedAt={res.value.fetchedAt} />}
-        </Panel>
-        <aside className="space-y-6">
-          {res.ok && res.value.data.length > 0 && (
-            <Panel>
-              <SectionHeader title={t.votes.kindLabel} />
-              <VoteKindChart votes={res.value.data} />
-            </Panel>
-          )}
-          <Panel>
-            <dl className="space-y-3 text-sm">
-              {KINDS.map((k) => (
-                <div key={k}>
-                  <dt className="flex items-center gap-1 font-medium">
-                    {t.voteKinds[k]}
-                    <VoteKindInfoButton kind={k} className="text-muted-foreground" />
-                  </dt>
-                  <dd className="text-muted-foreground">{t.voteKindHelp[k]}</dd>
-                </div>
-              ))}
-            </dl>
-          </Panel>
-        </aside>
+        </div>
       </div>
     </div>
   );

@@ -60,6 +60,9 @@ export interface BillSummary {
   policyArea?: string;
   /** One-sentence AI summary, when an explanation has been generated for this bill. */
   oneLiner?: { en: string; es: string };
+  /** From the same AI explanation: what it would mean for an ordinary person, and the areas it touches. */
+  forYou?: { en?: string; es?: string };
+  impactAreas?: ImpactArea[];
 }
 
 export interface MemberRef {

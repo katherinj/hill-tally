@@ -1,17 +1,18 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { FlaskConical } from "lucide-react";
 import "./globals.css";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
-import { getCongressInfo, isSample } from "@/lib/data";
-import { Sidebar } from "@/components/shell/sidebar";
-import { TopBar } from "@/components/shell/top-bar";
+import { isSample } from "@/lib/data";
+import { Footer } from "@/components/shell/footer";
+import { Header } from "@/components/shell/header";
 import { MobileNav } from "@/components/shell/mobile-nav";
 import { TooltipProvider } from "@/components/ui/tooltip";
 
-const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
+// Atkinson Hyperlegible was designed by the Braille Institute for low-vision readers.
+const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-atkinson", subsets: ["latin"], fallback: ["system-ui", "sans-serif"], adjustFontFallback: false });
+const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -23,31 +24,28 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {
   const { locale, t } = await getI18n();
-  const { congress, session } = getCongressInfo();
   return (
-    <html lang={locale} className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
+    <html lang={locale} className={`${atkinson.variable} ${bricolage.variable} h-full antialiased`}>
       <body className="min-h-full">
         <I18nProvider locale={locale} t={t}>
           <TooltipProvider>
             <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-3 focus:py-2 focus:text-primary-foreground">
               {t.common.skip}
             </a>
-            <div className="flex min-h-dvh">
-              <Sidebar congress={congress} session={session} />
-              <div className="flex min-w-0 flex-1 flex-col">
-                <TopBar />
-                {isSample && (
-                  <div role="note" className="border-b border-src-sample/30 bg-src-sample/10">
-                    <p className="mx-auto flex max-w-6xl items-start gap-2 px-4 py-2.5 text-[13px] leading-snug md:px-8">
-                      <FlaskConical className="mt-0.5 size-4 shrink-0 text-src-sample" aria-hidden />
-                      {t.data.sampleBanner}
-                    </p>
-                  </div>
-                )}
-                <main id="main" className="mx-auto w-full max-w-6xl flex-1 px-4 pt-8 pb-28 md:px-8 lg:pb-16">
-                  {children}
-                </main>
-              </div>
+            <div className="flex min-h-dvh flex-col">
+              <Header />
+              {isSample && (
+                <div role="note" className="bg-sun text-sun-ink">
+                  <p className="mx-auto flex max-w-[1160px] items-start gap-2 px-4 py-2.5 text-sm leading-snug md:px-8">
+                    <FlaskConical className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    {t.data.sampleBanner}
+                  </p>
+                </div>
+              )}
+              <main id="main" className="mx-auto w-full max-w-[1160px] flex-1 px-4 pt-6 pb-16 md:px-8 md:pt-8">
+                {children}
+              </main>
+              <Footer />
             </div>
             <MobileNav />
           </TooltipProvider>

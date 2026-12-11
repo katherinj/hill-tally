@@ -14,7 +14,7 @@ export default async function SavedPage() {
     <div>
       <PageHeader title={t.saved.title} subtitle={t.saved.subtitle} />
       <p className="mb-6 text-sm text-muted-foreground">{t.saved.localOnly}</p>
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Panel>
           <SectionHeader title={t.saved.bills} />
           <SavedList type="bill" />

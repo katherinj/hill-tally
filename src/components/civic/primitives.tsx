@@ -14,10 +14,10 @@ import type { BillStage, Party, Source, SourceKind, VoteTotals } from "@/lib/dat
 // ── Provenance ───────────────────────────────────────────────────────────
 
 const KIND_STYLE: Record<SourceKind, { icon: typeof BadgeCheck; cls: string }> = {
-  official: { icon: BadgeCheck, cls: "text-src-official bg-src-official/8 ring-src-official/20" },
-  community: { icon: Users, cls: "text-src-community bg-src-community/8 ring-src-community/25" },
-  ai: { icon: Bot, cls: "text-src-ai bg-src-ai/8 ring-src-ai/25" },
-  sample: { icon: FlaskConical, cls: "text-src-sample bg-src-sample/10 ring-src-sample/30" },
+  official: { icon: BadgeCheck, cls: "text-src-official bg-mint" },
+  community: { icon: Users, cls: "text-src-community bg-muted" },
+  ai: { icon: Bot, cls: "text-src-ai bg-peach" },
+  sample: { icon: FlaskConical, cls: "text-src-sample bg-sun" },
 };
 
 export function DataBadge({ kind, className }: { kind: SourceKind; className?: string }) {
@@ -27,7 +27,7 @@ export function DataBadge({ kind, className }: { kind: SourceKind; className?: s
   return (
     <span
       title={hint}
-      className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap", cls, className)}
+      className={cn("inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", cls, className)}
     >
       <Icon className="size-3" aria-hidden />
       {t.data[kind]}
@@ -44,7 +44,7 @@ export function SourceNote({ sources, fetchedAt, className }: { sources: Source[
         {sources.length > 1 ? t.data.sources : t.data.source}:
       </span>
       {sources.map((s) => (
-        <span key={s.name} className="inline-flex items-center gap-1.5">
+        <span key={s.name} className="inline-flex min-w-0 flex-wrap items-center gap-x-1.5 gap-y-0.5 wrap-anywhere">
           {s.url ? (
             <a href={s.url} target="_blank" rel="noreferrer" className="underline decoration-border underline-offset-2 hover:text-foreground">
               {s.name}
@@ -109,16 +109,16 @@ export function VoteBar({ totals, compact = false, className }: { totals?: VoteT
   const summary = segs.map((s) => `${s.label} ${s.v}`).join(", ");
   return (
     <div className={cn("w-full", className)}>
-      <div role="img" aria-label={summary} className={cn("flex w-full overflow-hidden rounded-full bg-muted", compact ? "h-1.5" : "h-2.5")}>
+      <div role="img" aria-label={summary} className={cn("flex w-full overflow-hidden rounded-full bg-muted", compact ? "h-2" : "h-4")}>
         {segs.map((s) => (s.v ? <div key={s.k} className={cn(s.cls, "transition-all")} style={{ width: `${(s.v / total) * 100}%` }} /> : null))}
       </div>
       {!compact && (
-        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+        <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-sm">
           {segs.map((s) =>
             s.v || s.k === "yes" || s.k === "no" ? (
               <span key={s.k} className="inline-flex items-center gap-1.5 text-muted-foreground">
                 <span className={cn("size-2 rounded-sm", s.cls)} />
-                {s.label} <span className="font-mono font-medium text-foreground tabular-nums">{formatNumber(s.v, locale)}</span>
+                {s.label} <span className="font-medium text-foreground tabular-nums">{formatNumber(s.v, locale)}</span>
               </span>
             ) : null,
           )}
@@ -136,7 +136,7 @@ export function PositionPill({ position }: { position: "yes" | "no" | "present" 
     present: "bg-vote-present/15 text-foreground ring-vote-present/30",
     not_voting: "bg-muted text-muted-foreground ring-border",
   }[position];
-  return <span className={cn("inline-flex min-w-16 justify-center rounded-md px-2 py-0.5 text-xs font-medium ring-1 ring-inset", cls)}>{t.positions[position]}</span>;
+  return <span className={cn("inline-flex min-w-16 justify-center rounded-full px-3 py-1 text-sm font-bold ring-1 ring-inset", cls)}>{t.positions[position]}</span>;
 }
 
 // ── Bills ────────────────────────────────────────────────────────────────
@@ -148,11 +148,10 @@ export function StagePill({ stage }: { stage: BillStage }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap ring-1 ring-inset",
-        done ? "bg-primary text-primary-foreground ring-primary" : ended ? "bg-muted text-muted-foreground ring-border" : "bg-accent text-accent-foreground ring-primary/15",
+        "inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold whitespace-nowrap",
+        done ? "bg-primary text-primary-foreground" : ended ? "bg-muted text-muted-foreground" : "bg-mint text-accent-foreground",
       )}
     >
-      <span className={cn("size-1.5 rounded-full", done ? "bg-primary-foreground" : ended ? "bg-muted-foreground" : "bg-primary")} />
       {t.stages[stage]}
     </span>
   );
@@ -164,8 +163,8 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
   return (
     <header className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div className="max-w-2xl">
-        <h1 className="text-3xl font-semibold md:text-4xl">{title}</h1>
-        {subtitle && <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground">{subtitle}</p>}
+        <h1 className="text-4xl leading-[1.05] font-extrabold md:text-5xl">{title}</h1>
+        {subtitle && <p className="mt-3 text-lg leading-normal text-body">{subtitle}</p>}
       </div>
       {children}
     </header>
@@ -177,11 +176,11 @@ export function SectionHeader({ title, subtitle, href, action }: { title: string
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div>
-        <h2 className="text-lg font-semibold">{title}</h2>
+        <h2 className="text-2xl font-bold">{title}</h2>
         {subtitle && <p className="mt-0.5 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {href && (
-        <Link href={href} className="shrink-0 text-sm font-medium text-primary hover:underline underline-offset-4">
+        <Link href={href} className="shrink-0 text-base font-bold text-primary hover:underline underline-offset-4">
           {action ?? t.overview.viewAll} →
         </Link>
       )}
@@ -191,7 +190,7 @@ export function SectionHeader({ title, subtitle, href, action }: { title: string
 
 export function Panel({ className, children, ...rest }: React.ComponentProps<"section">) {
   return (
-    <section className={cn("rounded-2xl border bg-card p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)] md:p-6", className)} {...rest}>
+    <section className={cn("rounded-2xl bg-surface p-5 md:p-7", className)} {...rest}>
       {children}
     </section>
   );

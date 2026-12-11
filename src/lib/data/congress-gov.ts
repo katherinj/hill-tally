@@ -191,6 +191,14 @@ export async function getBill(congress: number, type: BillType, number: string):
 
 // ── House votes ──────────────────────────────────────────────────────────
 
+/** The official per-party counts added up, or undefined when the record doesn't carry them. */
+function sumPartyTotals(parties: unknown): VoteTotals | undefined {
+  if (!Array.isArray(parties) || !parties.length) return undefined;
+  const sum = (key: string) => parties.reduce((n, p) => n + Number(p?.[key]), 0);
+  const totals = { yes: sum("yeaTotal"), no: sum("nayTotal"), present: sum("presentTotal"), notVoting: sum("notVotingTotal") };
+  return Object.values(totals).every(Number.isFinite) ? totals : undefined;
+}
+
 function mapHouseVote(v: Json): VoteSummary {
   const t = String(v.legislationType ?? "").toLowerCase();
   const question = v.voteQuestion ?? v.voteType ?? "Recorded vote";
@@ -205,6 +213,7 @@ function mapHouseVote(v: Json): VoteSummary {
     kind: classifyVote(question),
     result: v.result ?? "",
     bill: isBillType(t) && v.legislationNumber ? { id: billId(v.congress, t, v.legislationNumber), label: billLabel(t, v.legislationNumber) } : undefined,
+    totals: sumPartyTotals(v.votePartyTotal),
     sourceUrl: v.sourceDataURL ?? `https://clerk.house.gov/Votes/${new Date(v.startDate).getFullYear()}${v.rollCallNumber}`,
   };
 }
@@ -222,7 +231,8 @@ export async function listHouseVotes(congress: number, session: number, limit = 
     items.map(async (v) => {
       if (v.voteQuestion) return v;
       const d = await cg(`/house-vote/${congress}/${session}/${v.rollCallNumber}`, {}, 604800).catch(() => null);
-      return d?.houseRollCallVote?.voteQuestion ? { ...v, voteQuestion: d.houseRollCallVote.voteQuestion } : v;
+      const record = d?.houseRollCallVote;
+      return record?.voteQuestion ? { ...v, voteQuestion: record.voteQuestion, votePartyTotal: record.votePartyTotal } : v;
     }),
   );
   return withQuestions.map(mapHouseVote).sort((a, b) => b.roll - a.roll);
@@ -272,7 +282,7 @@ function mapMemberListItem(m: Json): Member {
     district: m.district === undefined || m.district === null ? undefined : Number(m.district),
     chamber: chamberOf(last?.chamber),
     photoUrl: m.depiction?.imageUrl,
-    photoAttribution: m.depiction?.attribution,
+    photoAttribution: m.depiction?.attribution ? stripHtml(m.depiction.attribution) : undefined,
   };
 }
 
@@ -297,7 +307,7 @@ export async function getMemberDetail(bioguideId: string): Promise<Partial<Membe
     district: last?.district ?? m.district,
     chamber: chamberOf(last?.chamber),
     photoUrl: m.depiction?.imageUrl,
-    photoAttribution: m.depiction?.attribution,
+    photoAttribution: m.depiction?.attribution ? stripHtml(m.depiction.attribution) : undefined,
     firstServed: terms[0]?.startYear,
     website: m.officialWebsiteUrl,
     phone: m.addressInformation?.phoneNumber,
@@ -310,8 +320,3 @@ export async function getMemberDetail(bioguideId: string): Promise<Partial<Membe
   };
 }
 
-/** One cheap call per bill — used to tally policy areas for the overview. */
-export async function getBillPolicyArea(congress: number, type: BillType, number: string): Promise<string | undefined> {
-  const json = await cg(`/bill/${congress}/${type}/${number}`, {}, 3600);
-  return json?.bill?.policyArea?.name;
-}

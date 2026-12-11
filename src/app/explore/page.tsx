@@ -5,7 +5,7 @@ import { getI18n } from "@/i18n/server";
 import { fmt } from "@/i18n/config";
 import { EXPLAINERS } from "@/content/learn";
 import { attempt, getRecentVotes, isSample, searchBills, searchCommittees, searchMembers } from "@/lib/data";
-import { BillRow, VoteRow } from "@/components/civic/cards";
+import { BillCard, VoteRow } from "@/components/civic/cards";
 import { FilterPills } from "@/components/civic/filter-pills";
 import { DataBadge, EmptyState, PageHeader, Panel, PartyDot, SectionHeader, SourceNote } from "@/components/civic/primitives";
 import { districtLabel } from "@/lib/civic";
@@ -67,7 +67,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
           placeholder={t.explore.placeholder}
           aria-label={t.explore.placeholder}
           autoFocus={!q}
-          className="h-14 w-full rounded-2xl border bg-card pl-12 pr-4 text-base shadow-[0_1px_2px_rgba(0,0,0,0.03)] outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
+          className="h-14 w-full rounded-xl border-2 border-input bg-card pl-12 pr-4 text-base outline-none focus-visible:ring-3 focus-visible:ring-ring/30"
         />
         {tab !== "all" && <input type="hidden" name="tab" value={tab} />}
       </form>
@@ -78,17 +78,17 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
           <SectionHeader title={t.explore.topics} />
           <div className="flex flex-wrap gap-2">
             {TOPICS.map((topic) => (
-              <Link key={topic} href={`/explore?q=${encodeURIComponent(topic)}`} className="rounded-full border bg-card px-3.5 py-1.5 text-sm hover:bg-muted">
+              <Link key={topic} href={`/explore?q=${encodeURIComponent(topic)}`} className="inline-flex min-h-11 items-center rounded-full bg-card px-4 text-base font-bold hover:bg-mint">
                 {topic}
               </Link>
             ))}
           </div>
           <div className="mt-8">
             <SectionHeader title={t.nav.learn} href="/learn" />
-            <ul className="grid gap-2 sm:grid-cols-2">
+            <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               {EXPLAINERS.map((e) => (
                 <li key={e.slug}>
-                  <Link href={`/learn/${e.slug}`} className="block rounded-xl border px-4 py-3 text-sm font-medium hover:bg-muted/60">
+                  <Link href={`/learn/${e.slug}`} className="block rounded-xl bg-card px-4 py-3 text-base font-medium hover:bg-mint">
                     {e.content[locale].question}
                   </Link>
                 </li>
@@ -132,9 +132,9 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             {bills?.ok && bills.value.data.length > 0 && (
               <Panel>
                 <SectionHeader title={t.explore.tabs.bills} subtitle={t.explore.billSearchNote} />
-                <div className="divide-y">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                   {bills.value.data.map((b) => (
-                    <BillRow key={b.id} bill={b} sample={isSample} />
+                    <BillCard key={b.id} bill={b} sample={isSample} />
                   ))}
                 </div>
                 <SourceNote className="mt-4" sources={bills.value.sources} fetchedAt={bills.value.fetchedAt} />
@@ -144,10 +144,10 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             {memberList.length > 0 && members?.ok && (
               <Panel>
                 <SectionHeader title={t.explore.tabs.members} />
-                <ul className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {memberList.map((m) => (
                     <li key={m.bioguideId}>
-                      <Link href={`/representatives/${m.bioguideId}`} className="flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-sm hover:bg-muted/60">
+                      <Link href={`/representatives/${m.bioguideId}`} className="flex items-center gap-2.5 rounded-xl bg-card px-3 py-2.5 text-sm hover:bg-mint">
                         <PartyDot party={m.party} />
                         <span className="min-w-0 flex-1 truncate font-medium">{m.name}</span>
                         <span className="shrink-0 text-xs text-muted-foreground">
@@ -186,7 +186,7 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
                     </li>
                   ))}
                 </ul>
-                <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground">
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
                   <DataBadge kind="community" /> @unitedstates/congress-legislators
                 </div>
               </Panel>
@@ -195,10 +195,10 @@ export default async function ExplorePage({ searchParams }: PageProps<"/explore"
             {learnList.length > 0 && (
               <Panel>
                 <SectionHeader title={t.explore.tabs.learn} />
-                <ul className="grid gap-2 sm:grid-cols-2">
+                <ul className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {learnList.map((e) => (
                     <li key={e.slug}>
-                      <Link href={`/learn/${e.slug}`} className="block rounded-xl border px-4 py-3 text-sm hover:bg-muted/60">
+                      <Link href={`/learn/${e.slug}`} className="block rounded-xl bg-card px-4 py-3 text-base hover:bg-mint">
                         <span className="font-medium">{e.content[locale].title}</span>
                         <span className="mt-0.5 block text-muted-foreground">{e.content[locale].question}</span>
                       </Link>

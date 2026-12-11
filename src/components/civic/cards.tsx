@@ -1,14 +1,15 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark, BookmarkCheck, Bot, Check, ChevronRight } from "lucide-react";
+import { Bookmark, BookmarkCheck, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useI18n } from "@/i18n/client";
 import { fmt, formatDate } from "@/i18n/config";
-import { billLabel, billPath, districtLabel, stageIndex, stageTrack } from "@/lib/civic";
+import { billLabel, billPath, districtLabel, stageIndex, stageTrack, voteApproved } from "@/lib/civic";
+import type { Dictionary } from "@/i18n/en";
 import { useSaved, type SavedItem } from "@/lib/saved";
 import type { BillStage, BillSummary, BillType, Member, VoteSummary } from "@/lib/data/types";
-import { DataBadge, PartyDot, StagePill, VoteBar, VoteKindBadge } from "./primitives";
+import { DataBadge, PartyDot, VoteBar, VoteKindBadge } from "./primitives";
 
 // ── Follow ───────────────────────────────────────────────────────────────
 
@@ -23,8 +24,8 @@ export function FollowButton({ item, className }: { item: Omit<SavedItem, "saved
       onClick={() => toggle(item)}
       aria-pressed={saved}
       className={cn(
-        "inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium transition-colors active:translate-y-px",
-        saved ? "border-primary/20 bg-accent text-accent-foreground" : "bg-background hover:bg-muted",
+        "inline-flex h-11 items-center gap-1.5 rounded-xl border-2 px-4 text-base font-bold transition-colors",
+        saved ? "border-primary bg-mint text-accent-foreground" : "border-foreground bg-background hover:bg-mint",
         className,
       )}
     >
@@ -40,14 +41,15 @@ export function BillStageTrack({ type, stage, className }: { type: BillType; sta
   const { t } = useI18n();
   const track = stageTrack(type);
   const current = stageIndex(type, stage);
+  // Stacked on phones, side by side from md up: the labels are too long for six narrow columns.
   return (
-    <ol className={cn("grid gap-0", className)} style={{ gridTemplateColumns: `repeat(${track.length}, minmax(0, 1fr))` }}>
+    <ol className={cn("flex flex-col gap-3 md:grid md:gap-0", className)} style={{ gridTemplateColumns: `repeat(${track.length}, minmax(0, 1fr))` }}>
       {track.map((s, i) => {
         const reached = i <= current;
         const isCurrent = i === current;
         return (
-          <li key={s} className="relative flex flex-col items-start" aria-current={isCurrent ? "step" : undefined}>
-            <div className="flex w-full items-center">
+          <li key={s} className="relative flex items-center gap-3 md:flex-col md:items-start md:gap-0" aria-current={isCurrent ? "step" : undefined}>
+            <div className="flex items-center md:w-full">
               <span
                 className={cn(
                   "z-10 grid size-6 shrink-0 place-items-center rounded-full border-2 transition-colors",
@@ -57,9 +59,9 @@ export function BillStageTrack({ type, stage, className }: { type: BillType; sta
               >
                 {reached && <Check className="size-3.5" strokeWidth={3} aria-hidden />}
               </span>
-              {i < track.length - 1 && <span className={cn("h-0.5 flex-1", i < current ? "bg-primary" : "bg-border")} />}
+              {i < track.length - 1 && <span className={cn("hidden h-0.5 flex-1 md:block", i < current ? "bg-primary" : "bg-border")} />}
             </div>
-            <span className={cn("mt-2 pr-2 text-xs leading-snug", reached ? "font-medium text-foreground" : "text-muted-foreground")}>
+            <span className={cn("pr-2 text-base leading-snug md:mt-2 md:text-sm", reached ? "font-bold text-foreground" : "text-muted-foreground")}>
               {t.stages[s]}
             </span>
           </li>
@@ -71,33 +73,53 @@ export function BillStageTrack({ type, stage, className }: { type: BillType; sta
 
 // ── Bill card ────────────────────────────────────────────────────────────
 
-export function BillRow({ bill, sample }: { bill: BillSummary; sample?: boolean }) {
+/** Leads with the AI one-liner when we have one (always labeled), otherwise the official title. */
+export function BillCard({ bill, sample }: { bill: BillSummary; sample?: boolean }) {
   const { t, locale } = useI18n();
+  const oneLiner = bill.oneLiner?.[locale];
+  const forYou = bill.forYou?.[locale];
   return (
     <Link
       href={billPath(bill.congress, bill.type, bill.number)}
-      className="group flex items-start gap-4 rounded-xl px-3 py-3.5 -mx-3 transition-colors hover:bg-muted/60"
+      className="group flex h-full flex-col gap-3 rounded-2xl border-2 border-foreground bg-card p-5 transition-colors hover:bg-mint md:p-6"
     >
-      <div className="min-w-0 flex-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-[13px] font-semibold text-primary">{billLabel(bill.type, bill.number)}</span>
-          <StagePill stage={bill.stage} />
-          {sample && <DataBadge kind="sample" />}
+      {bill.impactAreas && bill.impactAreas.length > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {bill.impactAreas.slice(0, 3).map((a) => (
+            <span key={a} className="rounded-full bg-mint px-3 py-1 text-sm font-bold group-hover:bg-background">
+              {t.impactAreas[a] ?? a}
+            </span>
+          ))}
         </div>
-        <p className="mt-1.5 line-clamp-2 text-[15px] leading-snug font-medium text-foreground">{bill.title}</p>
-        {bill.oneLiner && (
-          <p className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-foreground/80" lang={locale}>
-            <Bot className="mt-0.5 size-3.5 shrink-0 text-src-ai" aria-label={t.data.ai} />
-            <span title={t.data.aiHint}>{bill.oneLiner[locale]}</span>
-          </p>
-        )}
+      )}
+      <h3 className={cn("font-bold", oneLiner ? "text-xl leading-snug" : "line-clamp-4 text-lg leading-snug")} lang={oneLiner ? locale : "en"}>
+        {oneLiner ?? bill.title}
+      </h3>
+      {oneLiner && forYou && (
+        <p className="line-clamp-4 text-base leading-normal text-body" lang={locale}>
+          <strong className="text-foreground">{t.bills.forYouShort}</strong> {forYou}
+        </p>
+      )}
+      <p className="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-sm text-muted-foreground">
+        <span className="font-bold text-foreground">{billLabel(bill.type, bill.number)}</span>
+        <span aria-hidden>·</span>
+        <span>{t.stages[bill.stage]}</span>
         {bill.latestAction && (
-          <p className="mt-1 line-clamp-1 text-sm text-muted-foreground">
-            <span className="tabular-nums">{formatDate(bill.latestAction.date, locale)}</span> · {bill.latestAction.text}
-          </p>
+          <>
+            <span aria-hidden>·</span>
+            <span>{formatDate(bill.latestAction.date, locale)}</span>
+          </>
         )}
-      </div>
-      <ChevronRight className="mt-1 size-4 shrink-0 text-muted-foreground/50 transition-transform group-hover:translate-x-0.5 group-hover:text-foreground" aria-hidden />
+        {oneLiner && (
+          <>
+            <span aria-hidden>·</span>
+            <span title={t.data.aiHint} className="text-src-ai">
+              {t.bills.aiSummary}
+            </span>
+          </>
+        )}
+        {sample && <DataBadge kind="sample" />}
+      </p>
     </Link>
   );
 }
@@ -112,7 +134,7 @@ export function VoteRow({ vote, sample, right }: { vote: VoteSummary; sample?: b
   const { t, locale } = useI18n();
   return (
     // The whole row is clickable through the stretched link on the question; the vote-type ⓘ sits above it.
-    <div className="group relative -mx-3 flex flex-col gap-3 rounded-xl px-3 py-3.5 transition-colors hover:bg-muted/60 sm:flex-row sm:items-center">
+    <div className="group relative -mx-3 flex flex-col gap-3 rounded-xl px-3 py-3.5 transition-colors hover:bg-card sm:flex-row sm:items-center">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
           <span className="font-medium text-foreground">{vote.chamber === "house" ? t.votes.house : t.votes.senate}</span>
@@ -123,21 +145,67 @@ export function VoteRow({ vote, sample, right }: { vote: VoteSummary; sample?: b
           <VoteKindBadge kind={vote.kind} />
           {sample && <DataBadge kind="sample" />}
         </div>
-        <p className="mt-1.5 line-clamp-1 text-[15px] font-medium">
+        <p className="mt-1.5 text-base font-bold">
           <Link href={voteHref(vote)} className="outline-none after:absolute after:inset-0 after:rounded-xl focus-visible:after:ring-2 focus-visible:after:ring-ring/50">
             {vote.question}
-            {vote.bill && <span className="font-mono text-[13px] text-primary"> · {vote.bill.label}</span>}
+            {vote.bill && <span className="text-sm text-primary"> · {vote.bill.label}</span>}
           </Link>
         </p>
         {vote.title && <p className="mt-0.5 line-clamp-1 text-sm text-muted-foreground">{vote.title}</p>}
       </div>
-      <div className="flex shrink-0 items-center gap-4 sm:w-56">
+      <div className={cn("flex shrink-0 items-center gap-4", !right && "sm:w-56")}>
         {right ?? (
           <div className="w-full">
             <div className="mb-1.5 text-xs font-medium">{vote.result}</div>
             <VoteBar totals={vote.totals} compact />
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+/** One plain sentence saying what happened, e.g. "The House passed H.R. 3495". Unfamiliar results are quoted, not guessed. */
+function voteSentence(vote: VoteSummary, t: Dictionary) {
+  const s = t.voteStory;
+  const bill = vote.bill?.label;
+  const on = bill ? fmt(s.on, { bill }) : "";
+  const to = bill ? fmt(s.to, { bill }) : "";
+  const chamber = vote.chamber === "house" ? s.house : s.senate;
+  const approved = voteApproved(vote.kind, vote.result);
+  if (vote.kind === "other" || approved === undefined) return `${fmt(s.other, { chamber, on, question: vote.question })}. ${fmt(s.result, { result: vote.result })}.`;
+  return `${fmt(s[vote.kind][approved ? "yes" : "no"], { chamber, on, to, what: bill ?? s.measure })}.`;
+}
+
+export function VoteCard({ vote, sample }: { vote: VoteSummary; sample?: boolean }) {
+  const { t, locale } = useI18n();
+  return (
+    <div className="relative flex h-full flex-col gap-3 rounded-2xl bg-surface p-5 transition-colors hover:bg-muted md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold text-muted-foreground">
+          {vote.chamber === "house" ? t.votes.house : t.votes.senate} · {formatDate(vote.date, locale)}
+        </p>
+        <VoteKindBadge kind={vote.kind} />
+      </div>
+      <h3 className="text-xl leading-snug font-bold">
+        <Link href={voteHref(vote)} className="rounded-2xl outline-none after:absolute after:inset-0 after:rounded-2xl focus-visible:after:ring-3 focus-visible:after:ring-ring">
+          {voteSentence(vote, t)}
+        </Link>
+      </h3>
+      {vote.title && (
+        <p className="line-clamp-2 text-base leading-normal text-body" lang="en">
+          {vote.title}
+        </p>
+      )}
+      <p className="text-base leading-normal text-body">{t.voteKindHelp[vote.kind]}</p>
+      <div className="mt-auto flex flex-col gap-2 pt-1">
+        {vote.totals && (
+          <>
+            <p className="text-base font-bold">{fmt(t.voteStory.totals, { yes: vote.totals.yes, no: vote.totals.no })}</p>
+            <VoteBar totals={vote.totals} compact />
+          </>
+        )}
+        {sample && <DataBadge kind="sample" className="self-start" />}
       </div>
     </div>
   );
@@ -154,9 +222,9 @@ export function MemberAvatar({ member, size = 56 }: { member: Pick<Member, "name
     .join("");
   return member.photoUrl ? (
     // eslint-disable-next-line @next/next/no-img-element -- official portraits are served from congress.gov
-    <img src={member.photoUrl} alt="" width={size} height={size} className="shrink-0 rounded-xl bg-muted object-cover object-top" style={{ width: size, height: size }} />
+    <img src={member.photoUrl} alt="" width={size} height={size} className="shrink-0 rounded-2xl bg-muted object-cover object-top" style={{ width: size, height: size }} />
   ) : (
-    <span className="grid shrink-0 place-items-center rounded-xl bg-accent font-semibold text-accent-foreground" style={{ width: size, height: size, fontSize: size / 3 }}>
+    <span className="grid shrink-0 place-items-center rounded-2xl bg-accent font-semibold text-accent-foreground" style={{ width: size, height: size, fontSize: size / 3 }}>
       {initials}
     </span>
   );
@@ -165,12 +233,12 @@ export function MemberAvatar({ member, size = 56 }: { member: Pick<Member, "name
 export function MemberCard({ member, role, sample }: { member: Member; role: string; sample?: boolean }) {
   const { t } = useI18n();
   return (
-    <div className="flex flex-col gap-4 rounded-2xl border bg-card p-5 transition-shadow hover:shadow-sm">
+    <div className="flex flex-col gap-4 rounded-2xl border-2 border-foreground bg-card p-5 md:p-6">
       <div className="flex items-start gap-4">
-        <MemberAvatar member={member} />
+        <MemberAvatar member={member} size={88} />
         <div className="min-w-0 flex-1">
-          <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{role}</div>
-          <Link href={`/representatives/${member.bioguideId}`} className="mt-0.5 block text-lg leading-tight font-semibold hover:underline underline-offset-4">
+          <div className="text-sm font-bold text-muted-foreground">{role}</div>
+          <Link href={`/representatives/${member.bioguideId}`} className="mt-0.5 block font-heading text-xl leading-tight font-bold hover:underline underline-offset-4">
             {member.name}
           </Link>
           <div className="mt-1 flex items-center gap-1.5 text-sm text-muted-foreground">
@@ -181,7 +249,7 @@ export function MemberCard({ member, role, sample }: { member: Member; role: str
         {sample && <DataBadge kind="sample" />}
       </div>
       <div className="flex items-center gap-2">
-        <Link href={`/representatives/${member.bioguideId}`} className="inline-flex h-9 flex-1 items-center justify-center rounded-lg bg-primary px-3 text-sm font-medium text-primary-foreground hover:bg-primary/90">
+        <Link href={`/representatives/${member.bioguideId}`} className="inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-primary px-4 text-base font-bold text-primary-foreground hover:bg-accent-foreground">
           {t.reps.viewProfile}
         </Link>
         <FollowButton

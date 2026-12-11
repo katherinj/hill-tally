@@ -25,8 +25,8 @@ export function FilterPills({
     return qs ? `${basePath}?${qs}` : basePath;
   };
   return (
-    <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={label}>
-      <span className="mr-1 text-xs font-medium text-muted-foreground">{label}</span>
+    <div className="-mx-4 flex items-center gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:overflow-visible md:px-0 md:pb-0" role="group" aria-label={label}>
+      <span className="mr-1 shrink-0 text-sm font-bold text-muted-foreground">{label}</span>
       {options.map((o) => {
         const active = (current ?? "") === o.value;
         return (
@@ -36,8 +36,8 @@ export function FilterPills({
             aria-current={active ? "true" : undefined}
             scroll={false}
             className={cn(
-              "rounded-full px-3 py-1 text-xs font-medium ring-1 ring-inset transition-colors",
-              active ? "bg-primary text-primary-foreground ring-primary" : "bg-card text-muted-foreground ring-border hover:text-foreground",
+              "inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-sm font-bold transition-colors",
+              active ? "bg-foreground text-background" : "bg-surface hover:bg-muted",
             )}
           >
             {o.label}

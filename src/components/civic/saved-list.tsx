@@ -17,13 +17,11 @@ export function SavedList({ type, limit, emptyText }: { type?: SavedItem["type"]
         const Icon = i.type === "bill" ? FileText : UserRound;
         return (
           <li key={`${i.type}:${i.id}`}>
-            <Link href={i.href} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-muted/60">
-              <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-accent text-accent-foreground">
-                <Icon className="size-4" aria-hidden />
-              </span>
+            <Link href={i.href} className="-mx-2 flex items-center gap-3 rounded-lg px-2 py-2.5 hover:bg-card">
+              <Icon className="size-5 shrink-0 text-primary" aria-hidden />
               <span className="min-w-0">
-                <span className={i.type === "bill" ? "block font-mono text-[13px] font-semibold text-primary" : "block text-sm font-medium"}>{i.label}</span>
-                {i.sublabel && <span className="block truncate text-xs text-muted-foreground">{i.sublabel}</span>}
+                <span className={i.type === "bill" ? "block text-base font-bold text-primary" : "block text-base font-bold"}>{i.label}</span>
+                {i.sublabel && <span className="block truncate text-sm text-muted-foreground">{i.sublabel}</span>}
               </span>
             </Link>
           </li>

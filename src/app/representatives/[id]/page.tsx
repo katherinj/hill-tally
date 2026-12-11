@@ -34,13 +34,13 @@ export default async function MemberPage({ params }: PageProps<"/representatives
 
   return (
     <div className="space-y-6">
-      <Panel className="flex flex-col gap-6 md:flex-row md:items-center">
-        <MemberAvatar member={m} size={112} />
+      <Panel className="flex flex-col gap-6 bg-mint md:flex-row md:items-center">
+        <MemberAvatar member={m} size={136} />
         <div className="min-w-0 flex-1">
-          <div className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          <div className="text-sm font-medium text-muted-foreground">
             {role} · {chamberName}
           </div>
-          <h1 className="mt-1 text-3xl font-semibold md:text-4xl">{m.name}</h1>
+          <h1 className="mt-1 text-4xl font-extrabold md:text-5xl">{m.name}</h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
             <span className="inline-flex items-center gap-1.5">
               <PartyDot party={m.party} /> {t.parties[m.party]}
@@ -51,9 +51,9 @@ export default async function MemberPage({ params }: PageProps<"/representatives
             {m.firstServed && <span>{fmt(t.member.serving, { year: m.firstServed })}</span>}
             {m.termEnd && <span>{fmt(t.member.termEnds, { date: formatDate(m.termEnd, locale, "long") })}</span>}
           </div>
-          {m.photoAttribution && <p className="mt-2 text-[11px] text-muted-foreground/80">{m.photoAttribution}</p>}
+          {m.photoAttribution && <p className="mt-2 text-xs text-muted-foreground/80">{m.photoAttribution}</p>}
         </div>
-        <div className="flex gap-2 md:flex-col">
+        <div className="flex flex-wrap gap-2 md:flex-col">
           <FollowButton
             item={{
               type: "member",
@@ -64,14 +64,14 @@ export default async function MemberPage({ params }: PageProps<"/representatives
             }}
           />
           {!isSample && (
-            <a href={m.congressGovUrl} target="_blank" rel="noreferrer" className="inline-flex h-9 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium hover:bg-muted">
+            <a href={m.congressGovUrl} target="_blank" rel="noreferrer" className="inline-flex h-11 items-center gap-1.5 rounded-xl border-2 border-foreground bg-background px-4 text-base font-bold hover:bg-mint">
               <ExternalLink className="size-4" aria-hidden /> Congress.gov
             </a>
           )}
         </div>
       </Panel>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
           <Panel>
             <SectionHeader title={t.member.votingRecord} subtitle={fmt(t.member.votingRecordBody, { chamber: chamberName })} />
@@ -81,7 +81,7 @@ export default async function MemberPage({ params }: PageProps<"/representatives
               <EmptyState>{t.member.noVotes}</EmptyState>
             ) : (
               <>
-                <div className="mb-6 rounded-xl bg-muted/40 p-4">
+                <div className="mb-6 rounded-xl bg-card p-4">
                   <h3 className="mb-2 text-sm font-medium">{t.member.patterns}</h3>
                   <MemberPatternChart positions={votesRes.value.data} />
                 </div>
@@ -99,8 +99,8 @@ export default async function MemberPage({ params }: PageProps<"/representatives
 
         <div className="space-y-6">
           <Panel>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{t.member.contact}</h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">{t.member.contact}</h2>
               <DataBadge kind={contactKind} />
             </div>
             <dl className="space-y-3 text-sm">
@@ -112,15 +112,15 @@ export default async function MemberPage({ params }: PageProps<"/representatives
           </Panel>
 
           <Panel>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{t.member.social}</h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">{t.member.social}</h2>
               <DataBadge kind={isSample ? "sample" : "community"} />
             </div>
             {m.social.length ? (
               <ul className="space-y-2 text-sm">
                 {m.social.map((s) => (
                   <li key={s.platform}>
-                    <a href={s.url} target="_blank" rel="noreferrer" className="flex items-center justify-between rounded-lg px-2 py-1.5 -mx-2 hover:bg-muted">
+                    <a href={s.url} target="_blank" rel="noreferrer" className="flex flex-wrap items-center justify-between gap-2 rounded-lg px-2 py-1.5 -mx-2 hover:bg-card">
                       <span className="capitalize text-muted-foreground">{s.platform === "x" ? "X" : s.platform}</span>
                       <span className="font-medium">{s.handle}</span>
                     </a>
@@ -133,8 +133,8 @@ export default async function MemberPage({ params }: PageProps<"/representatives
           </Panel>
 
           <Panel>
-            <div className="mb-4 flex items-center justify-between">
-              <h2 className="text-lg font-semibold">{t.member.committees}</h2>
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xl font-bold">{t.member.committees}</h2>
               <DataBadge kind={isSample ? "sample" : "community"} />
             </div>
             {m.committees.length ? (
@@ -148,7 +148,7 @@ export default async function MemberPage({ params }: PageProps<"/representatives
                     ) : (
                       <span>{c.name}</span>
                     )}
-                    {c.role && <span className="shrink-0 rounded-md bg-accent px-1.5 py-0.5 text-[11px] font-medium text-accent-foreground">{c.role}</span>}
+                    {c.role && <span className="shrink-0 rounded-md bg-accent px-1.5 py-0.5 text-xs font-medium text-accent-foreground">{c.role}</span>}
                   </li>
                 ))}
               </ul>
@@ -158,7 +158,7 @@ export default async function MemberPage({ params }: PageProps<"/representatives
           </Panel>
 
           <Panel>
-            <h2 className="mb-3 text-lg font-semibold">{t.member.leadership}</h2>
+            <h2 className="mb-3 text-xl font-bold">{t.member.leadership}</h2>
             {m.leadership.length ? (
               <ul className="space-y-1 text-sm">
                 {m.leadership.map((l) => (
@@ -173,8 +173,8 @@ export default async function MemberPage({ params }: PageProps<"/representatives
                 { label: t.member.sponsored, v: m.sponsoredCount },
                 { label: t.member.cosponsored, v: m.cosponsoredCount },
               ].map((s) => (
-                <div key={s.label} className="rounded-xl bg-muted/50 px-3 py-3">
-                  <div className="font-mono text-xl font-semibold tabular-nums">{s.v === undefined ? "—" : formatNumber(s.v, locale)}</div>
+                <div key={s.label} className="rounded-xl bg-card px-3 py-3">
+                  <div className="text-xl font-semibold tabular-nums">{s.v === undefined ? "—" : formatNumber(s.v, locale)}</div>
                   <div className="text-xs text-muted-foreground">{s.label}</div>
                 </div>
               ))}
@@ -198,7 +198,7 @@ function ContactRow({ icon: Icon, label, value, href, badge }: { icon: typeof Gl
     <div className="flex items-start gap-3">
       <Icon className="mt-0.5 size-4 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0">
-        <dt className="flex items-center gap-2 text-xs text-muted-foreground">
+        <dt className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
           {label} {badge}
         </dt>
         <dd className="break-words">

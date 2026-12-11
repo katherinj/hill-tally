@@ -226,3 +226,16 @@ export function stripHtml(html: string) {
     .replace(/\n{2,}/g, "\n")
     .trim();
 }
+
+/**
+ * Whether the question put to the vote was approved, from the official result text.
+ * Undefined when the wording isn't one we recognize, so the UI can quote it instead of guessing.
+ */
+export function voteApproved(kind: VoteKind, result: string): boolean | undefined {
+  const r = result.toLowerCase();
+  // "Veto sustained" means the override failed, so the word alone is ambiguous there.
+  if (kind === "other" || (kind === "veto_override" && /sustained/.test(r))) return undefined;
+  if (/\bnot\b|fail|reject|defeat/.test(r)) return false;
+  if (/passed|agreed|confirmed|adopted|invoked/.test(r)) return true;
+  return undefined;
+}
