@@ -1,13 +1,15 @@
+import { Suspense } from "react";
 import { ExternalLink } from "lucide-react";
 import { getI18n } from "@/i18n/server";
 import { fmt, formatDate, formatMoney } from "@/i18n/config";
 import type { CampaignMoney, Chamber } from "@/lib/data/types";
+import { TopPacs } from "./pacs";
 import { Panel } from "./primitives";
 
 const FROM = ["large", "small", "pacs", "party", "self", "other"] as const;
 
 /** Campaign money (with numbers, from the FEC) and personal finances (official links only), kept visibly apart. */
-export async function MoneyPanel({ campaign, chamber }: { campaign: CampaignMoney | null; chamber: Chamber }) {
+export async function MoneyPanel({ campaign, chamber, bioguideId }: { campaign: CampaignMoney | null; chamber: Chamber; bioguideId: string }) {
   const { t, locale } = await getI18n();
   const m = t.money;
   const usd = (n: number) => formatMoney(n, locale);
@@ -56,6 +58,12 @@ export async function MoneyPanel({ campaign, chamber }: { campaign: CampaignMone
               </ul>
             </>
           )}
+          {campaign.from.pacs > 0 && (
+            // Reading every donation record takes several FEC requests, so it loads after the page.
+            <Suspense fallback={<p className="mt-6 text-base text-muted-foreground">{t.common.loading}</p>}>
+              <TopPacs bioguideId={bioguideId} chamber={chamber} />
+            </Suspense>
+          )}
           <p className="mt-4 text-sm text-muted-foreground">
             {fmt(m.period, { start: formatDate(campaign.start, locale), end: formatDate(campaign.end, locale) })}
           </p>
@@ -75,7 +83,7 @@ export async function MoneyPanel({ campaign, chamber }: { campaign: CampaignMone
   );
 }
 
-function OfficialLink({ href, children }: { href: string; children: React.ReactNode }) {
+export function OfficialLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noreferrer" className="mt-1 inline-flex min-h-11 items-center gap-1.5 text-base font-bold text-primary underline-offset-4 hover:underline">
       {children} <ExternalLink className="size-4 shrink-0" aria-hidden />

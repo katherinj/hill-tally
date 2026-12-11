@@ -74,7 +74,7 @@ export default async function MemberPage({ params }: PageProps<"/representatives
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="space-y-6 lg:col-span-2">
-          <MoneyPanel campaign={campaignRes.ok ? campaignRes.value : null} chamber={m.chamber} />
+          <MoneyPanel campaign={campaignRes.ok ? campaignRes.value : null} chamber={m.chamber} bioguideId={m.bioguideId} />
 
           <Panel>
             <SectionHeader title={t.member.votingRecord} subtitle={fmt(t.member.votingRecordBody, { chamber: chamberName })} />

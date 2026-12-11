@@ -171,6 +171,9 @@ export interface Member extends MemberRef {
 
 /** A campaign's money over a two-year FEC reporting period. Not the member's personal finances. */
 export interface CampaignMoney {
+  candidateId: string;
+  /** The even year that ends the FEC two-year period. */
+  cycle: number;
   start: string;
   end: string;
   raised: number;
@@ -179,6 +182,51 @@ export interface CampaignMoney {
   debt: number;
   /** Where the money raised came from; `other` is whatever the FEC's categories don't account for. */
   from: Record<"small" | "large" | "pacs" | "party" | "self" | "other", number>;
+  url: string;
+}
+
+export type CommitteeKind =
+  | "corporation" | "union" | "trade" | "membership" | "cooperative" // PACs run by an organization
+  | "leadership" | "independent" | "super" | "joint" | "party" | "candidate" | "other";
+
+/** A PAC or other political committee that gave to a campaign, with its donations added up. */
+export interface PacDonor {
+  id?: string;
+  name: string;
+  kind: CommitteeKind;
+  amount: number;
+}
+
+export interface PacDonors {
+  donors: PacDonor[];
+  total: number;
+  /** The campaign's own PAC total. Larger than `total` while the FEC is still posting itemized donations. */
+  reported: number;
+  /** True when there were too many records to read them all; only the largest donations are included. */
+  partial: boolean;
+  cycle: number;
+}
+
+export interface PacRecipient {
+  name: string;
+  amount: number;
+  /** Set when the recipient is a current member of Congress. */
+  member?: { bioguideId: string; party: Party; state: string; district?: number; chamber: Chamber };
+}
+
+export interface PacDetail {
+  id: string;
+  name: string;
+  kind: CommitteeKind;
+  lobbyist: boolean;
+  /** The connected organization or sponsoring member, as reported to the FEC. */
+  linkedTo?: string;
+  sponsor?: { bioguideId: string; name: string };
+  website?: string;
+  totals?: { start: string; end: string; raised: number; spent: number; cash: number };
+  recipients: PacRecipient[];
+  partial: boolean;
+  cycle: number;
   url: string;
 }
 

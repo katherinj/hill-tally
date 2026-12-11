@@ -9,7 +9,7 @@ import { billLabel, currentCongress, NON_STATES, parseBillQuery } from "@/lib/ci
 import { PROMPT_VERSION, crsHash } from "@/lib/ai/explain";
 import { readBlurbs, readExplanation, type BillBlurb } from "@/lib/ai/store";
 import * as cg from "./congress-gov";
-import { fecEnabled, getCampaignMoney } from "./fec";
+import { fecEnabled, getCampaignMoney, getPac as fetchPac, getPacDonors } from "./fec";
 import { lookupAddress, lookupZip } from "./geocode";
 import { getCommittees, getLegislators, getMemberCommittees, getSocial, LEGISLATORS_SOURCE, lisToBioguideMap } from "./legislators";
 import * as sample from "./sample";
@@ -23,6 +23,8 @@ import type {
   Member,
   MemberDetail,
   MemberVotePosition,
+  PacDetail,
+  PacDonors,
   Source,
   Sourced,
   VoteDetail,
@@ -38,6 +40,7 @@ export const SOURCES = {
   senate: { name: "U.S. Senate roll call votes (senate.gov)", url: "https://www.senate.gov/legislative/votes_new.htm", kind: "official" },
   houseClerk: { name: "Office of the Clerk, U.S. House", url: "https://clerk.house.gov/Votes", kind: "official" },
   census: { name: "U.S. Census Bureau Geocoder", url: "https://geocoding.geo.census.gov/", kind: "official" },
+  fec: { name: "Federal Election Commission (OpenFEC)", url: "https://www.fec.gov/data/", kind: "official" },
   legislators: LEGISLATORS_SOURCE,
   sample: { name: "HillTally sample data (fictional)", kind: "sample" },
   ai: { name: "Plain-language explanation by Claude (Anthropic), from the official text", kind: "ai" },
@@ -210,6 +213,19 @@ export const getMemberCampaign = cache(async (bioguideId: string, chamber: Chamb
   if (isSample || !fecEnabled()) return null;
   const legislator = (await getLegislators()).find((l) => l.bioguideId === bioguideId);
   return legislator ? getCampaignMoney(legislator.fecIds, chamber) : null;
+});
+
+/** Committees that gave to a member's campaign, or null when there's no campaign data to read. */
+export const getMemberPacs = cache(async (bioguideId: string, chamber: Chamber): Promise<Sourced<PacDonors> | null> => {
+  const campaign = await getMemberCampaign(bioguideId, chamber);
+  return campaign ? wrap(await getPacDonors(campaign), [SOURCES.fec]) : null;
+});
+
+/** One PAC for the current two-year FEC period. Null when the FEC has no such committee. */
+export const getPac = cache(async (id: string): Promise<Sourced<PacDetail | null>> => {
+  const year = new Date().getFullYear();
+  const pac = await fetchPac(id, year + (year % 2), await getLegislators());
+  return wrap(pac, pac?.recipients.some((r) => r.member) || pac?.sponsor ? [SOURCES.fec, SOURCES.legislators] : [SOURCES.fec]);
 });
 
 /** Positions on the most recent roll calls in the member's chamber. */
