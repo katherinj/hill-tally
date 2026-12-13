@@ -12,6 +12,7 @@ import { BillStageTrack, FollowButton, VoteRow } from "@/components/civic/cards"
 import { ExplainButton } from "@/components/civic/explain-button";
 import { ImpactList } from "@/components/civic/impact-list";
 import { ErrorPanel } from "@/components/civic/error-panel";
+import { canonical } from "@/lib/site";
 import { DataBadge, EmptyState, Panel, PartyDot, SourceNote, StagePill } from "@/components/civic/primitives";
 
 async function load(params: PageProps<"/legislation/[congress]/[type]/[number]">["params"]) {
@@ -25,8 +26,15 @@ async function load(params: PageProps<"/legislation/[congress]/[type]/[number]">
 export async function generateMetadata({ params }: PageProps<"/legislation/[congress]/[type]/[number]">): Promise<Metadata> {
   const l = await load(params);
   if (!l) return {};
-  const title = l.res.ok && l.res.value.data ? l.res.value.data.title : "";
-  return { title: `${billLabel(l.type, l.number)}${title ? ` — ${title}` : ""}` };
+  const bill = l.res.ok ? l.res.value.data : null;
+  const { locale } = await getI18n();
+  const plain = bill?.explanation?.[locale]?.oneLiner;
+  return {
+    title: `${billLabel(l.type, l.number)}${bill ? ` — ${bill.title}` : ""}`,
+    // The plain-language line reads better in search results; the official title is the fallback.
+    description: plain ?? bill?.title,
+    ...canonical(billPath(l.congress, l.type, l.number)),
+  };
 }
 
 export default async function BillPage({ params }: PageProps<"/legislation/[congress]/[type]/[number]">) {

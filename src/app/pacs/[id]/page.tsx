@@ -7,6 +7,7 @@ import { districtLabel } from "@/lib/civic";
 import { attempt, getPac } from "@/lib/data";
 import type { PacRecipient } from "@/lib/data/types";
 import { OfficialLink } from "@/components/civic/money-panel";
+import { canonical } from "@/lib/site";
 import { EmptyState, Panel, PartyDot, SourceNote } from "@/components/civic/primitives";
 
 const SHOWN = 15;
@@ -15,7 +16,10 @@ const PAC_ID = /^C\d{8}$/;
 export async function generateMetadata({ params }: PageProps<"/pacs/[id]">): Promise<Metadata> {
   const { id } = await params;
   const res = PAC_ID.test(id) ? await attempt(getPac(id)) : null;
-  return { title: res?.ok && res.value.data ? res.value.data.name : "PAC" };
+  const pac = res?.ok ? res.value.data : null;
+  if (!pac) return { title: "PAC" };
+  const { t } = await getI18n();
+  return { title: pac.name, description: `${t.pac.kinds[pac.kind]}. ${t.pac.kindHelp[pac.kind]}`, ...canonical(`/pacs/${id}`) };
 }
 
 export default async function PacPage({ params }: PageProps<"/pacs/[id]">) {

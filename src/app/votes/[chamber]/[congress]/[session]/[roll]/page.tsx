@@ -8,6 +8,7 @@ import { attempt, getVote, isSample } from "@/lib/data";
 import type { Chamber, Party } from "@/lib/data/types";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { MemberVoteTable } from "@/components/civic/member-vote-table";
+import { canonical } from "@/lib/site";
 import { DataBadge, Panel, PartyDot, SourceNote, VoteBar, VoteKindBadge } from "@/components/civic/primitives";
 
 type P = PageProps<"/votes/[chamber]/[congress]/[session]/[roll]">;
@@ -23,7 +24,12 @@ async function load(params: P["params"]) {
 export async function generateMetadata({ params }: P): Promise<Metadata> {
   const l = await load(params);
   if (!l?.res.ok || !l.res.value.data) return {};
-  return { title: `${l.res.value.data.question} — ${l.chamber === "house" ? "House" : "Senate"} roll call ${l.roll}` };
+  const v = l.res.value.data;
+  return {
+    title: `${v.question} — ${l.chamber === "house" ? "House" : "Senate"} roll call ${l.roll}`,
+    description: v.title ?? `${v.question}: ${v.result}`,
+    ...canonical(`/votes/${v.chamber}/${v.congress}/${v.session}/${v.roll}`),
+  };
 }
 
 const PARTY_ORDER: Party[] = ["D", "R", "I", "ID", "L", "unknown"];

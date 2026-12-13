@@ -5,11 +5,12 @@ import { fmt } from "@/i18n/config";
 import { EXPLAINERS } from "@/content/learn";
 import { VoteKindInfoButton } from "@/components/civic/vote-kind";
 import type { VoteKind } from "@/lib/data/types";
+import { canonical } from "@/lib/site";
 import { PageHeader } from "@/components/civic/primitives";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t.learn.title };
+  return { title: t.learn.title, description: t.learn.subtitle, ...canonical("/learn") };
 }
 
 const TINTS = ["bg-mint", "bg-peach", "bg-sun"];

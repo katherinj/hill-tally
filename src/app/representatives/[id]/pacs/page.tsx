@@ -6,13 +6,14 @@ import { fmt, formatMoney } from "@/i18n/config";
 import { attempt, getMember, getMemberPacs } from "@/lib/data";
 import { PacList, PacNotes } from "@/components/civic/pacs";
 import { EmptyState, PageHeader, SourceNote } from "@/components/civic/primitives";
+import { canonical } from "@/lib/site";
 import { ErrorPanel } from "@/components/civic/error-panel";
 
 export async function generateMetadata({ params }: PageProps<"/representatives/[id]/pacs">): Promise<Metadata> {
   const { id } = await params;
   const { t } = await getI18n();
   const res = await attempt(getMember(id.toUpperCase()));
-  return { title: fmt(t.pac.allTitle, { name: res.ok && res.value.data ? res.value.data.name : id }) };
+  return { title: fmt(t.pac.allTitle, { name: res.ok && res.value.data ? res.value.data.name : id }), ...canonical(`/representatives/${id.toUpperCase()}/pacs`) };
 }
 
 export default async function MemberPacsPage({ params }: PageProps<"/representatives/[id]/pacs">) {

@@ -11,12 +11,22 @@ import { MemberPatternChart } from "@/components/civic/charts";
 import { VoteKindGuide } from "@/components/civic/vote-kind";
 import { MoneyPanel } from "@/components/civic/money-panel";
 import { ErrorPanel } from "@/components/civic/error-panel";
+import { canonical } from "@/lib/site";
 import { DataBadge, EmptyState, Panel, PartyDot, PositionPill, SectionHeader, SourceNote } from "@/components/civic/primitives";
 
 export async function generateMetadata({ params }: PageProps<"/representatives/[id]">): Promise<Metadata> {
   const { id } = await params;
   const res = await attempt(getMember(id));
-  return { title: res.ok && res.value.data ? res.value.data.name : id };
+  const m = res.ok ? res.value.data : null;
+  if (!m) return { title: id };
+  const { t } = await getI18n();
+  const role = m.chamber === "senate" ? t.reps.senator : NON_STATES.has(m.state) ? t.reps.delegate : t.reps.representative;
+  const seat = districtLabel(m.state, m.chamber === "house" ? (m.district ?? 0) : undefined);
+  return {
+    title: `${m.name} (${m.party}-${seat})`,
+    description: fmt(t.member.metaDescription, { name: m.name, role, place: m.stateName ?? m.state }),
+    ...canonical(`/representatives/${m.bioguideId}`),
+  };
 }
 
 export default async function MemberPage({ params }: PageProps<"/representatives/[id]">) {

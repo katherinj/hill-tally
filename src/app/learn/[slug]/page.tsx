@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { getI18n } from "@/i18n/server";
 import { fmt, formatDate } from "@/i18n/config";
 import { EXPLAINERS, getExplainer } from "@/content/learn";
+import { canonical } from "@/lib/site";
 import { Panel } from "@/components/civic/primitives";
 
 export function generateStaticParams() {
@@ -14,7 +15,7 @@ export async function generateMetadata({ params }: PageProps<"/learn/[slug]">): 
   const { slug } = await params;
   const { locale } = await getI18n();
   const e = getExplainer(slug);
-  return e ? { title: e.content[locale].question } : {};
+  return e ? { title: e.content[locale].question, description: e.content[locale].definition, ...canonical(`/learn/${slug}`) } : {};
 }
 
 export default async function ExplainerPage({ params }: PageProps<"/learn/[slug]">) {

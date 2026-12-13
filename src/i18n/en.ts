@@ -112,6 +112,7 @@ const en = {
     votingRecordBody: "Positions on the most recent roll calls in the {chamber}. Procedural and amendment votes are labeled; they don't show support or opposition to a whole bill.",
     noVotes: "No positions found on recent roll calls.",
     patterns: "How they voted, by vote type",
+    metaDescription: "{name}, {role} from {place}: how they vote, the bills they sponsor, and who funds their campaign, in plain words.",
     follow: "Follow",
     following: "Following",
     onCongressGov: "Profile on Congress.gov",

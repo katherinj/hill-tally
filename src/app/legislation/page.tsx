@@ -8,11 +8,12 @@ import type { BillStage } from "@/lib/data/types";
 import { BillCard } from "@/components/civic/cards";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { FilterPills } from "@/components/civic/filter-pills";
+import { canonical } from "@/lib/site";
 import { EmptyState, PageHeader, SourceNote } from "@/components/civic/primitives";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t.bills.title };
+  return { title: t.bills.title, ...canonical("/legislation") };
 }
 
 const PAGE_SIZE = 50;

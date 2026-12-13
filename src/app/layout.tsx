@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Atkinson_Hyperlegible_Next, Bricolage_Grotesque } from "next/font/google";
 import { FlaskConical } from "lucide-react";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 import { I18nProvider } from "@/i18n/client";
 import { getI18n } from "@/i18n/server";
 import { isSample } from "@/lib/data";
@@ -16,10 +17,14 @@ const atkinson = Atkinson_Hyperlegible_Next({ variable: "--font-atkinson", subse
 const bricolage = Bricolage_Grotesque({ variable: "--font-bricolage", subsets: ["latin"] });
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { t } = await getI18n();
+  const { t, locale } = await getI18n();
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: `HillTally — ${t.meta.tagline}`, template: "%s · HillTally" },
     description: t.meta.description,
+    applicationName: "HillTally",
+    openGraph: { type: "website", siteName: "HillTally", title: `HillTally — ${t.meta.tagline}`, description: t.meta.description, locale: locale === "es" ? "es_US" : "en_US" },
+    twitter: { card: "summary_large_image" },
   };
 }
 

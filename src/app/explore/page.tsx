@@ -8,11 +8,12 @@ import { attempt, getRecentVotes, isSample, searchBills, searchCommittees, searc
 import { BillCard, VoteRow } from "@/components/civic/cards";
 import { FilterPills } from "@/components/civic/filter-pills";
 import { DataBadge, EmptyState, PageHeader, Panel, PartyDot, SectionHeader, SourceNote } from "@/components/civic/primitives";
+import { canonical } from "@/lib/site";
 import { districtLabel } from "@/lib/civic";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t.explore.title };
+  return { title: t.explore.title, description: t.explore.subtitle, ...canonical("/explore") };
 }
 
 const TABS = ["all", "bills", "members", "votes", "committees", "learn"] as const;

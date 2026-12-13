@@ -6,11 +6,12 @@ import type { Chamber, VoteKind } from "@/lib/data/types";
 import { VoteCard } from "@/components/civic/cards";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { FilterPills } from "@/components/civic/filter-pills";
+import { canonical } from "@/lib/site";
 import { EmptyState, PageHeader, SourceNote } from "@/components/civic/primitives";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t.votes.title };
+  return { title: t.votes.title, description: t.votes.subtitle, ...canonical("/votes") };
 }
 
 const KINDS: VoteKind[] = ["passage", "amendment", "procedural", "cloture", "nomination"];

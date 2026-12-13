@@ -5,7 +5,7 @@ import { SavedList } from "@/components/civic/saved-list";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t.saved.title };
+  return { title: t.saved.title, robots: { index: false } };
 }
 
 export default async function SavedPage() {

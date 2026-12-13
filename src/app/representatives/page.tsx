@@ -10,11 +10,12 @@ import { MemberCard } from "@/components/civic/cards";
 import { ErrorPanel } from "@/components/civic/error-panel";
 import { EmptyState, PageHeader, Panel, SourceNote } from "@/components/civic/primitives";
 import { LocationForm } from "@/components/forms/location-form";
+import { canonical } from "@/lib/site";
 import { SAMPLE_STATE_NAME } from "@/lib/data/sample";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
-  return { title: t.reps.title };
+  return { title: t.reps.title, description: t.reps.subtitle, ...canonical("/representatives") };
 }
 
 export default async function RepresentativesPage({ searchParams }: PageProps<"/representatives">) {

@@ -1,4 +1,6 @@
 import Link from "next/link";
+import type { Metadata } from "next";
+import { canonical, SITE_URL } from "@/lib/site";
 import { getI18n } from "@/i18n/server";
 import { attempt, getRecentBills, getRecentVotes, isSample } from "@/lib/data";
 import { BillCard, VoteCard } from "@/components/civic/cards";
@@ -8,6 +10,19 @@ import { SavedList } from "@/components/civic/saved-list";
 import { LocationForm } from "@/components/forms/location-form";
 
 const CARDS = 4;
+
+export const metadata: Metadata = canonical("/");
+
+/** Tells search engines the site's name, including the spaced spelling people type. */
+const SITE_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "HillTally",
+  alternateName: ["Hill Tally", "HillTally.com"],
+  url: `${SITE_URL}/`,
+  inLanguage: ["en", "es"],
+  potentialAction: { "@type": "SearchAction", target: `${SITE_URL}/explore?q={search_term_string}`, "query-input": "required name=search_term_string" },
+};
 
 export default async function HomePage() {
   const { t } = await getI18n();
@@ -21,6 +36,7 @@ export default async function HomePage() {
 
   return (
     <div className="space-y-14 md:space-y-16">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(SITE_JSON_LD).replace(/</g, "\\u003c") }} />
       <section>
         <h1 className="max-w-[820px] text-[2.6rem] leading-[1.02] font-extrabold md:text-[3.55rem]">{t.overview.greeting}</h1>
         <p className="mt-4 max-w-[640px] text-lg leading-normal text-body md:text-xl">{t.overview.intro}</p>

@@ -114,6 +114,7 @@ const es: Dictionary = {
     votingRecordBody: "Posiciones en las votaciones nominales más recientes del {chamber}. Las votaciones de procedimiento y de enmiendas están señaladas; no indican apoyo ni rechazo a un proyecto completo.",
     noVotes: "No hay posiciones en las votaciones recientes.",
     patterns: "Cómo votó, por tipo de votación",
+    metaDescription: "{name}, {role} de {place}: cómo vota, los proyectos que presenta y quién financia su campaña, en palabras sencillas.",
     follow: "Seguir",
     following: "Siguiendo",
     onCongressGov: "Perfil en Congress.gov",
